@@ -1183,6 +1183,9 @@ body.editor-app {
 }
 
 .brand-mark span {
+  font-family: "Chordsty Brand", Rockwell, serif;
+  font-weight: 700;
+  text-align: center;
   transform: translateY(-.15em);
 }
 
@@ -1190,6 +1193,7 @@ body.editor-app {
   display: block;
   font-size: 15px;
   letter-spacing: .02em;
+  transform: translateY(-2px);
 }
 
 .brand-name {
@@ -1712,17 +1716,6 @@ body.editor-app {
   font: inherit;
 }
 
-.diagram-dialog-actions button {
-  padding: 7px 10px;
-  border: 1px solid var(--line);
-  border-radius: 4px;
-  color: var(--ink);
-  background: #fff;
-  font: inherit;
-  font-size: 16px;
-  cursor: pointer;
-}
-
 .diagram-editor-container {
   width: max-content;
   max-width: 100%;
@@ -1873,8 +1866,7 @@ body.editor-app {
 
 .diagram-editor-cell:focus-visible,
 .diagram-editor-open-button:focus-visible,
-.diagram-editor-capo select:focus-visible,
-.diagram-dialog-actions button:focus-visible {
+.diagram-editor-capo select:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: -2px;
 }
@@ -1961,12 +1953,6 @@ body.editor-app {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
-}
-
-.diagram-dialog-actions button[type="submit"] {
-  border-color: var(--accent);
-  color: #fff;
-  background: var(--accent);
 }
 
 #new-song-message {
@@ -2812,6 +2798,14 @@ body.editor-app {
   color: var(--ink);
 }
 
+.editor-command {
+  color: #3f7654;
+}
+
+.editor-delimiter {
+  color: #7d9a77;
+}
+
 .editor-comment {
   color: #64748b;
   font-style: italic;
@@ -2935,6 +2929,62 @@ body.editor-app {
 
 .paper-page-number small {
   font-size: 70%;
+}
+
+.paper-page-footer {
+  position: absolute;
+  right: 25mm;
+  bottom: 11mm;
+  left: 25mm;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: calc(10pt * var(--font-scale, 1));
+  line-height: 1.2;
+}
+
+.paper-page-footer-credit {
+  font-family: var(--score-font, "Source Serif 4", serif);
+  font-style: italic;
+  font-size: calc(8pt * var(--font-scale, 1));
+}
+
+.paper-page-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: inherit;
+  font-family: "Chordsty Brand", Rockwell, serif;
+  line-height: 1;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.paper-page-footer-mark {
+  display: grid;
+  flex: 0 0 1em;
+  width: 1em;
+  height: 1em;
+  place-items: center;
+  border-radius: .22em;
+  color: #f5f4f1;
+  background: var(--accent);
+  font-size: .9em;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -.05em;
+}
+
+.paper-page-footer-mark span {
+  transform: translateY(-.1em);
+}
+
+.paper-page-footer-name {
+  color: var(--ink);
+  font-size: .75em;
+  font-weight: 700;
+  letter-spacing: .02em;
 }
 
 .song-metadata {
@@ -3747,7 +3797,8 @@ body.editor-app {
 }
 
 .paper,
-.paper :not(.chord, .chord *, .diagram-card > strong, .diagram-card > strong *) {
+.paper :not(.chord, .chord *, .diagram-card > strong, .diagram-card > strong *,
+  .paper-page-footer-mark, .paper-page-footer-mark *) {
   color: #000000 !important;
 }
 
@@ -3832,7 +3883,8 @@ body.editor-app {
   .paper .chord,
   .paper .chord *,
   .paper .diagram-card > strong,
-  .paper .diagram-card > strong * {
+  .paper .diagram-card > strong *,
+  .paper .paper-page-footer-mark {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }

@@ -8,11 +8,13 @@
   <style>
     body.help-page {
       min-width: 0;
-      background: #f4f5f6;
+      background: #f0f5f1;
     }
 
     .help-header {
       justify-content: space-between;
+      border-bottom: 1px solid #dce7df;
+      background: #fff;
     }
 
     .help-brand {
@@ -23,29 +25,35 @@
     .help-layout {
       display: grid;
       grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
-      gap: 24px;
-      max-width: 1200px;
-      margin: 28px auto 56px;
+      gap: 20px;
+      max-width: 1280px;
+      margin: 32px auto 56px;
       padding: 0 16px;
       align-items: start;
     }
 
     .help-nav,
     .help-content {
-      border: 1px solid var(--line);
-      border-radius: 8px;
+      border: 1px solid #dce6de;
+      border-radius: 12px;
       background: var(--paper);
+      box-shadow: 0 8px 26px rgba(27, 34, 44, .045);
     }
 
     .help-nav {
       position: sticky;
       top: 16px;
-      padding: 16px;
+      padding: 18px 14px;
+      border-top: 3px solid var(--accent);
+      background: linear-gradient(180deg, #f8fbf8, #fff 150px);
     }
 
     .help-nav h2 {
-      margin: 0 0 10px;
-      font-size: 14px;
+      margin: 0 0 12px 9px;
+      color: var(--accent);
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
     }
 
     .help-nav ul {
@@ -58,7 +66,8 @@
 
     .help-nav a {
       display: block;
-      padding: 7px 9px;
+      padding: 8px 9px;
+      border-left: 2px solid transparent;
       border-radius: 5px;
       color: var(--ink);
       font-size: 13px;
@@ -67,8 +76,9 @@
     }
 
     .help-nav a:hover {
+      border-left-color: var(--accent);
       color: var(--accent);
-      background: #e7e9ee;
+      background: #edf5ef;
     }
 
     .help-nav a:focus-visible,
@@ -80,21 +90,37 @@
     .help-content {
       min-width: 0;
       padding: clamp(24px, 4vw, 48px);
+      border-top: 3px solid var(--accent);
       font-size: 16px;
       line-height: 1.7;
     }
 
+    .help-eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+
     .help-content h1 {
       margin: 0 0 10px;
+      color: #214e35;
+      font-family: "Chordsty Brand", Rockwell, serif;
       font-size: clamp(28px, 4vw, 36px);
       line-height: 1.2;
-      letter-spacing: -.025em;
+      letter-spacing: -.015em;
     }
 
     .help-intro {
       max-width: 68ch;
       margin: 0;
-      color: var(--muted);
+      padding: 12px 16px;
+      border-left: 3px solid #8db79a;
+      border-radius: 0 7px 7px 0;
+      color: #53675a;
+      background: #f3f8f4;
       font-size: 18px;
       line-height: 1.55;
     }
@@ -107,7 +133,10 @@
     .help-content h2 {
       margin: 0 0 12px;
       padding-bottom: 8px;
-      border-bottom: 1px solid var(--line);
+      padding-left: 12px;
+      border-bottom: 1px solid #dce7df;
+      border-left: 3px solid var(--accent);
+      color: #263d2e;
       font-size: 23px;
       line-height: 1.3;
     }
@@ -133,6 +162,11 @@
       padding-left: 2px;
     }
 
+    .help-content li::marker {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
     .help-content a {
       color: var(--accent);
       text-underline-offset: 2px;
@@ -148,23 +182,35 @@
       overflow-x: auto;
       margin: 16px 0;
       padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 6px;
-      background: #f7f8f8;
+      border: 1px solid #dce8df;
+      border-left: 3px solid #8db79a;
+      border-radius: 8px;
+      background: #f5f9f6;
       line-height: 1.5;
     }
 
     .help-content pre code {
-      color: var(--ink);
+      color: #263d2e;
       overflow-wrap: normal;
+    }
+
+    .help-content kbd {
+      padding: 2px 6px;
+      border: 1px solid #d4dfd6;
+      border-radius: 4px;
+      color: #365b42;
+      background: #f3f7f4;
+      box-shadow: 0 1px 0 #dce6de;
+      font-size: .82em;
+      white-space: nowrap;
     }
 
     .help-note {
       margin: 16px 0;
       padding: 12px 16px;
       border-left: 3px solid var(--accent);
-      border-radius: 0 5px 5px 0;
-      background: #f1f6f2;
+      border-radius: 0 7px 7px 0;
+      background: #eef6f0;
     }
 
     .help-note p {
@@ -281,6 +327,7 @@
     </nav>
 
     <main class="help-content" id="conteudo">
+      <p class="help-eyebrow">Guia do chordsty</p>
       <h1>Guia de uso do chordsty</h1>
       <p class="help-intro">Aprenda a criar, editar e salvar cifras. Você pode consultar este guia em outra aba enquanto trabalha no editor.</p>
 
@@ -288,7 +335,7 @@
         <h2 id="comecar-titulo">Primeiros passos</h2>
         <ol>
           <li>Digite no editor. A visualização ao lado atualiza o resultado enquanto você escreve.</li>
-          <li>Para começar com um modelo, abra <strong>Arquivo &gt; Nova música</strong> e escolha <strong>Em branco</strong>, <strong>Estrutura básica</strong> ou <strong>Exemplo completo</strong>. Se já houver conteúdo, o editor pedirá confirmação antes de substituí-lo.</li>
+          <li>Para começar com um modelo, abra <strong>Arquivo &gt; Nova música</strong> e escolha <strong>Template em branco</strong>, <strong>Template básico</strong> ou <strong>Template completo</strong>. Se já houver conteúdo, o editor pedirá confirmação antes de substituí-lo.</li>
           <li>Use os menus da barra de ferramentas para inserir comandos no cursor. Também é possível escrever e editar os comandos diretamente.</li>
           <li>Salve o arquivo como TXT para continuar editando depois. Para imprimir ou gerar uma cópia em PDF, use <strong>Exportar PDF</strong>.</li>
         </ol>
@@ -302,7 +349,7 @@
 \chord{C}Primeira linha da música
 \chord{G}Segunda linha da música
 \endverse</code></pre>
-        <p>Os comandos começam com uma barra invertida (<code>\</code>). Em <code>\title{Minha música}</code>, o valor fica entre chaves. Em <code>\verse[A]</code>, o nome entre colchetes identifica a seção e é opcional. O comando <code>\endverse</code> encerra o verso.</p>
+        <p>Os comandos começam com uma barra invertida (<code>\</code>). Em <code>\title{Minha música}</code>, o valor fica entre chaves. Em <code>\verse[A]</code>, o nome entre colchetes identifica a seção e é opcional. O comando <code>\endverse</code> encerra o verso. O realce suave diferencia comandos, delimitadores e comentários; a tecla <kbd>Tab</kbd> insere dois espaços no cursor.</p>
         <p>Ao inserir alguns comandos pelo menu, o texto selecionado no editor pode ser usado como conteúdo. A folha também pode começar sem título: linhas em branco criam espaço, e a paginação em formato A4 é automática.</p>
       </section>
 
@@ -310,7 +357,7 @@
         <h2 id="arquivo-titulo">Arquivos e configurações</h2>
         <h3>Criar, importar e salvar</h3>
         <ul>
-          <li><strong>Nova música:</strong> <strong>Em branco</strong> limpa o editor; o botão de nova música na barra faz o mesmo. <strong>Estrutura básica</strong> e <strong>Exemplo completo</strong> carregam modelos. Se houver conteúdo, confirme a substituição. Essa ação pode ser desfeita.</li>
+          <li><strong>Nova música:</strong> <strong>Template em branco</strong> limpa o editor; o botão de nova música na barra faz o mesmo. <strong>Template básico</strong> e <strong>Template completo</strong> carregam modelos. Se houver conteúdo, confirme a substituição. Essa ação pode ser desfeita.</li>
           <li><strong>Importar:</strong> selecione ou arraste um arquivo TXT ou Markdown codificado em UTF-8. A importação substitui o conteúdo atual após confirmação. Para ser interpretado como cifra, o texto deve usar a sintaxe do <span class="brand-name">chordsty</span>.</li>
           <li><strong>Salvar:</strong> guarda um TXT editável e sugere um nome com base no título da música, em minúsculas e com hífens no lugar dos espaços. Você pode alterar o nome na janela de salvamento. As imagens usadas são incluídas no arquivo para que possam ser restauradas ao importá-lo.</li>
           <li><strong>Salvar como...</strong> permite escolher outro arquivo. Em navegadores sem essa opção, o editor baixa uma cópia. <kbd>Ctrl</kbd>+<kbd>S</kbd> (ou <kbd>Cmd</kbd>+<kbd>S</kbd> no macOS) também salva o TXT.</li>
@@ -323,7 +370,7 @@
         <p>A barra inferior mostra o nome do arquivo escolhido ou importado; nos downloads, mostra apenas o nome sugerido. O estado do arquivo indica se há alterações em relação à última versão salva. O navegador pode avisar antes de fechar ou recarregar a página com alterações pendentes, mas esse aviso não é garantido.</p>
 
         <h3>Configurações</h3>
-        <p>O diálogo <strong>Configurações</strong> permite alterar as fontes principal e da cifra, a cor da cifra, o instrumento padrão, o número de casas e a numeração do capo nos diagramas, além da exibição do título e do número da página.</p>
+        <p>O diálogo <strong>Configurações</strong> permite alterar as fontes principal e da cifra, a cor da cifra, o instrumento padrão, o número de casas e a numeração do capo nos diagramas, além de exibir ou ocultar o título, o número da página e o texto do rodapé. O rodapé aparece por padrão em cada página com a identificação “Feito com chordsty”; a marca é clicável e abre o site do chordsty.</p>
         <p>As configurações são guardadas no início do TXT, entre linhas <code>---</code>. Esse bloco fica oculto no editor e é gerenciado pelo diálogo <strong>Configurações</strong>. Assim, elas acompanham o arquivo e podem ser desfeitas.</p>
         <aside class="help-note">
           <p><strong>Importante:</strong> o PDF serve para visualizar ou imprimir, não para continuar editando no chordsty. Guarde o TXT e, se possível, uma cópia das imagens originais. A forma de salvar pode variar conforme o navegador.</p>

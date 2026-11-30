@@ -22,7 +22,7 @@ const scoreFonts = {
 };
 const defaultScoreSettings = {
   text: "#20242a", chord: "#e6532d", font: "Source Serif 4", chordFont: "Kalam", fretCount: 4,
-  showTitle: true, showPageNumber: true, capoNumbering: "arabic",
+  showTitle: true, showPageNumber: true, showFooter: true, capoNumbering: "arabic",
   instrumentType: "violao"
 };
 const basicSongTemplate = String.raw`\title{TÍTULO DA MÚSICA}
@@ -122,10 +122,15 @@ function readScoreSettings(text) {
   if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
     return { error: invalidSettings };
   }
-  const requiredKeys = [
+  const legacyRequiredKeys = [
     "text", "chord", "font", "chordFont", "fretCount", "capoNumbering",
     "instrumentType", "showTitle", "showPageNumber"
   ];
+  const requiredKeys = [...legacyRequiredKeys, "showFooter"];
+  if (Object.keys(settings).length === legacyRequiredKeys.length &&
+      legacyRequiredKeys.every((key) => Object.prototype.hasOwnProperty.call(settings, key))) {
+    settings = { ...settings, showFooter: true };
+  }
   if (
       Object.keys(settings).length !== requiredKeys.length ||
       requiredKeys.some((key) => !Object.prototype.hasOwnProperty.call(settings, key)) ||
@@ -137,6 +142,7 @@ function readScoreSettings(text) {
       !Number.isInteger(settings.fretCount) || ![4, 5, 6].includes(settings.fretCount) ||
       typeof settings.showTitle !== "boolean" ||
       typeof settings.showPageNumber !== "boolean" ||
+      typeof settings.showFooter !== "boolean" ||
       !["arabic", "ordinal", "roman"].includes(settings.capoNumbering) ||
       !["violao", "cavaco", "ukulele"].includes(settings.instrumentType)) {
     return { error: invalidSettings };
@@ -413,6 +419,7 @@ function setupFileActions() {
   const instrumentType = document.querySelector("#settings-instrument-type");
   const showTitle = document.querySelector("#settings-show-title");
   const showPageNumber = document.querySelector("#settings-show-page-number");
+  const showFooter = document.querySelector("#settings-show-footer");
   let settingsSource = "";
 
   const fontDropdown = setupFontDropdown(font);
@@ -439,6 +446,7 @@ function setupFileActions() {
     instrumentType.value = result.settings.instrumentType;
     showTitle.checked = result.settings.showTitle;
     showPageNumber.checked = result.settings.showPageNumber;
+    showFooter.checked = result.settings.showFooter;
     error.hidden = true;
     dialog.showModal();
   });
@@ -460,7 +468,8 @@ function setupFileActions() {
       text: existing.settings.text, chord: chordColor.value, font: font.value, chordFont: chordFont.value,
       fretCount: Number(fretCount.value), capoNumbering: capoNumbering.value,
       instrumentType: instrumentType.value,
-      showTitle: showTitle.checked, showPageNumber: showPageNumber.checked
+      showTitle: showTitle.checked, showPageNumber: showPageNumber.checked,
+      showFooter: showFooter.checked
     };
     const command = `\\settings${JSON.stringify(settings)}`;
     const block = `---\n${command}\n---`;

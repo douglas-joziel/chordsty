@@ -882,7 +882,6 @@ function openDiagramDialog(mode = "diagram") {
   );
   const submitButton = diagramForm.querySelector('button[type="submit"]');
   const submitLabel = mode === "chord-and-diagram" ? "Inserir acorde e diagrama" : "Inserir diagrama";
-  submitButton.title = submitLabel;
   submitButton.setAttribute("aria-label", submitLabel);
   diagramDialog.showModal();
   diagramNameInput.focus();
@@ -1126,30 +1125,6 @@ document.querySelectorAll(".tool-menu").forEach((menu) => {
       event.preventDefault();
     }
   });
-});
-
-const symbolsSubmenu = document.querySelector("#chord-symbols-submenu");
-let symbolsOpenedByHover = false;
-symbolsSubmenu.addEventListener("pointerenter", (event) => {
-  if (event.pointerType === "mouse" && !symbolsSubmenu.open) {
-    symbolsSubmenu.open = true;
-    symbolsOpenedByHover = true;
-  }
-});
-symbolsSubmenu.addEventListener("pointerleave", (event) => {
-  if (event.pointerType === "mouse" && symbolsOpenedByHover) {
-    symbolsSubmenu.open = false;
-    symbolsOpenedByHover = false;
-  }
-});
-symbolsSubmenu.querySelector("summary").addEventListener("click", (event) => {
-  if (symbolsOpenedByHover && symbolsSubmenu.open) {
-    event.preventDefault();
-    symbolsOpenedByHover = false;
-  }
-});
-symbolsSubmenu.addEventListener("toggle", () => {
-  if (!symbolsSubmenu.open) symbolsOpenedByHover = false;
 });
 
 const workspace = document.querySelector(".workspace");
@@ -1665,6 +1640,37 @@ function unescapePercents(line) {
     line = line.slice(0, offset) + line.slice(offset + 1);
   }
   return line;
+}
+
+function appendSyntaxHighlight(container, text) {
+  let plainStart = 0;
+  const appendToken = (start, end, className) => {
+    if (plainStart < start) container.append(document.createTextNode(text.slice(plainStart, start)));
+    const token = document.createElement("span");
+    token.className = className;
+    token.textContent = text.slice(start, end);
+    container.append(token);
+    plainStart = end;
+  };
+
+  for (let index = 0; index < text.length;) {
+    if (text[index] === "\\") {
+      if (text[index + 1] === "\\") {
+        index += 2;
+        continue;
+      }
+      const command = text.slice(index).match(/^\\[a-zA-Z]+/);
+      if (command) {
+        appendToken(index, index + command[0].length, "editor-command");
+        index += command[0].length;
+        continue;
+      }
+    } else if ("[]{}".includes(text[index])) {
+      appendToken(index, index + 1, "editor-delimiter");
+    }
+    index++;
+  }
+  if (plainStart < text.length) container.append(document.createTextNode(text.slice(plainStart)));
 }
 
 function getChordsInOrder(text) {
@@ -2496,7 +2502,7 @@ function paginateDictionary(sectionSource, page) {
   return { page, pendingBreak };
 }
 
-function paginate(content, title, metadata, showTitle, showPageNumber) {
+function paginate(content, title, metadata, showTitle, showPageNumber, showFooter) {
   preview.replaceChildren();
   let page = createPaperPage();
   let pendingBreak = false;
@@ -2586,26 +2592,54 @@ function paginate(content, title, metadata, showTitle, showPageNumber) {
   const hasVisibleContent = pages.some((currentPage) =>
     currentPage.textContent.trim() || currentPage.querySelector("img, svg"));
   if (!hasVisibleContent) return;
-  if (!showTitle && !showPageNumber) return;
+  if (!showTitle && !showPageNumber && !showFooter) return;
   pages.forEach((currentPage, index) => {
-    const header = document.createElement("header");
-    header.className = "paper-page-header";
-    if (showTitle) {
-      const name = document.createElement("span");
-      name.className = "paper-page-header-title";
-      name.textContent = title;
-      header.append(name);
+    if (showTitle || showPageNumber) {
+      const header = document.createElement("header");
+      header.className = "paper-page-header";
+      if (showTitle) {
+        const name = document.createElement("span");
+        name.className = "paper-page-header-title";
+        name.textContent = title;
+        header.append(name);
+      }
+      if (showPageNumber) {
+        const number = document.createElement("span");
+        number.className = "paper-page-number";
+        number.append(textNode(String(index + 1)));
+        const total = document.createElement("small");
+        total.textContent = `/${pages.length}`;
+        number.append(total);
+        header.append(number);
+      }
+      currentPage.prepend(header);
     }
-    if (showPageNumber) {
-      const number = document.createElement("span");
-      number.className = "paper-page-number";
-      number.append(textNode(String(index + 1)));
-      const total = document.createElement("small");
-      total.textContent = `/${pages.length}`;
-      number.append(total);
-      header.append(number);
+    if (showFooter) {
+      const footer = document.createElement("footer");
+      footer.className = "paper-page-footer";
+      footer.setAttribute("aria-label", "Feito com chordsty");
+      const credit = document.createElement("span");
+      credit.className = "paper-page-footer-credit";
+      credit.textContent = "Feito com";
+      const brand = document.createElement("a");
+      brand.className = "paper-page-footer-brand";
+      brand.href = "https://douglas-joziel.github.io/chordsty/";
+      brand.target = "_blank";
+      brand.rel = "noopener noreferrer";
+      brand.setAttribute("aria-label", "Acessar chordsty");
+      const mark = document.createElement("span");
+      mark.className = "paper-page-footer-mark";
+      mark.setAttribute("aria-hidden", "true");
+      const markText = document.createElement("span");
+      markText.textContent = "c.";
+      mark.append(markText);
+      const brandName = document.createElement("span");
+      brandName.className = "paper-page-footer-name";
+      brandName.textContent = "chordsty";
+      brand.append(mark, brandName);
+      footer.append(credit, brand);
+      currentPage.append(footer);
     }
-    currentPage.prepend(header);
   });
 }
 
@@ -2890,7 +2924,8 @@ function render(sourceText) {
   });
   paginate(content, title, metadata,
     scoreSettings.error ? defaultScoreSettings.showTitle : scoreSettings.settings.showTitle,
-    scoreSettings.error ? defaultScoreSettings.showPageNumber : scoreSettings.settings.showPageNumber);
+    scoreSettings.error ? defaultScoreSettings.showPageNumber : scoreSettings.settings.showPageNumber,
+    scoreSettings.error ? defaultScoreSettings.showFooter : scoreSettings.settings.showFooter);
   updateSyllableDashes();
   tieObserver.disconnect();
   preview.querySelectorAll(measuredTieSelector).forEach((tie) => tieObserver.observe(tie));
@@ -2929,9 +2964,10 @@ function update() {
     line.dataset.line = String(index + 1);
     const comment = analyzeComment(text);
     if (comment.index < 0) {
-      line.textContent = text || "\u200b";
+      if (text) appendSyntaxHighlight(line, text);
+      else line.textContent = "\u200b";
     } else {
-      line.append(document.createTextNode(text.slice(0, comment.index)));
+      appendSyntaxHighlight(line, text.slice(0, comment.index));
       const commentText = document.createElement("span");
       commentText.className = "editor-comment";
       commentText.textContent = text.slice(comment.index);
@@ -2992,6 +3028,20 @@ source.addEventListener("blur", () => {
   activeLineHighlight.style.display = "none";
 });
 source.addEventListener("keydown", (event) => {
+  if (event.key === "Tab" && !event.shiftKey && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    event.preventDefault();
+    const start = source.selectionStart;
+    const end = source.selectionEnd;
+    editGroup = null;
+    mergeNextEdit = false;
+    editorHistory[editorHistoryIndex] = editorSnapshot();
+    source.setRangeText("  ", start, end, "end");
+    recordEditorChange();
+    historyInput = true;
+    source.dispatchEvent(new Event("input", { bubbles: true }));
+    historyInput = false;
+    return;
+  }
   if ((event.ctrlKey || event.metaKey) && !event.altKey &&
       (event.key.toLowerCase() === "z" || (!event.shiftKey && event.key.toLowerCase() === "y"))) {
     event.preventDefault();

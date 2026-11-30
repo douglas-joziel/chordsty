@@ -41,6 +41,15 @@
             .searchParams.get("v") === "1.0.0"),
           "CSS e app.js devem usar a versão 1.0.0.");
 
+        const chordMenu = doc.querySelector('[aria-label="Acordes e diagramas"]');
+        const symbolsSubmenu = doc.querySelector("#chord-symbols-submenu");
+        chordMenu.click();
+        symbolsSubmenu.dispatchEvent(new win.PointerEvent("pointerenter", { pointerType: "mouse" }));
+        expect(!symbolsSubmenu.open, "O submenu Símbolos não deve abrir somente ao passar o mouse.");
+        symbolsSubmenu.querySelector("summary").click();
+        expect(symbolsSubmenu.open, "O submenu Símbolos deve continuar abrindo ao clicar.");
+        chordMenu.click();
+
         setText(String.raw`\transpose{1}
 \verse[A]
 \chord{C}Sol
@@ -70,6 +79,20 @@
         const openRow = doc.querySelector("#diagram-open-row");
         expect(dialog.open && !openRow.classList.contains("diagram-editor-open-row--higher-capo"),
           "O construtor deve iniciar com o nut chanfrado.");
+        const dialogActions = Array.from(dialog.querySelectorAll(".diagram-dialog-actions button"));
+        const settingsActions = Array.from(doc.querySelectorAll(".settings-actions button"));
+        const comparedStyles = [
+          "display", "position", "width", "height", "padding", "borderRadius",
+          "color", "backgroundColor", "fontSize"
+        ];
+        expect(dialogActions.length === 2 && dialogActions.every((button, index) => {
+          const buttonStyle = win.getComputedStyle(button);
+          const settingsStyle = win.getComputedStyle(settingsActions[index]);
+          const iconStyle = win.getComputedStyle(button.querySelector("svg"));
+          const settingsIconStyle = win.getComputedStyle(settingsActions[index].querySelector("svg"));
+          return comparedStyles.every((property) => buttonStyle[property] === settingsStyle[property]) &&
+            iconStyle.width === settingsIconStyle.width && iconStyle.height === settingsIconStyle.height;
+        }), "Os botões do diagrama devem ter a mesma aparência dos botões de configurações.");
         capo.value = "1";
         capo.dispatchEvent(new win.Event("change", { bubbles: true }));
         const capoOneKeepsNut = !openRow.classList.contains("diagram-editor-open-row--higher-capo");

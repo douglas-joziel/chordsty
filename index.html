@@ -21,9 +21,9 @@
         <details class="tool-submenu" id="new-song-submenu">
           <summary><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M12 12v6M9 15h6"/></svg></span>Nova música</summary>
           <div class="tool-menu-panel">
-            <button id="new-song" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5"/></svg></span>Em branco</button>
-            <button id="new-song-basic" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h6"/></svg></span>Estrutura básica</button>
-            <button id="new-song-template" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 11h8M8 14h8M8 17h5"/></svg></span>Exemplo completo</button>
+            <button id="new-song" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5"/></svg></span>Template em branco</button>
+            <button id="new-song-basic" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h6"/></svg></span>Template básico</button>
+            <button id="new-song-template" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 11h8M8 14h8M8 17h5"/></svg></span>Template completo</button>
           </div>
         </details>
         <button id="import-button" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM12 17v-6m-3 3 3-3 3 3"/></svg></span>Importar</button>
@@ -344,9 +344,9 @@
         <div class="diagram-note-fields" id="diagram-note-fields"><span aria-hidden="true"></span></div>
       </fieldset>
       <p id="diagram-error" role="alert" hidden></p>
-      <div class="diagram-dialog-actions">
-        <button id="diagram-cancel" type="button" aria-label="Cancelar" title="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
-        <button type="submit" aria-label="Inserir diagrama" title="Inserir diagrama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+      <div class="diagram-dialog-actions image-dialog-actions">
+        <button id="diagram-cancel" type="button" aria-label="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <button type="submit" aria-label="Inserir diagrama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
       </div>
     </form>
   </dialog>
@@ -472,7 +472,7 @@
             </div>
           </fieldset>
           <fieldset>
-            <legend>Cabeçalho</legend>
+            <legend>Cabeçalho e Rodapé</legend>
             <div class="settings-group-fields">
               <label for="settings-show-title">Exibir título da música
                 <span class="settings-switch">
@@ -483,6 +483,12 @@
               <label for="settings-show-page-number">Exibir número da página
                 <span class="settings-switch">
                   <input id="settings-show-page-number" type="checkbox" role="switch" checked>
+                  <span class="settings-switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label for="settings-show-footer">Exibir texto do rodapé
+                <span class="settings-switch">
+                  <input id="settings-show-footer" type="checkbox" role="switch" checked>
                   <span class="settings-switch-track" aria-hidden="true"></span>
                 </span>
               </label>

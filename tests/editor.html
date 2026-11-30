@@ -24,6 +24,31 @@
         expect(source.value === "" && doc.querySelector("#document-status").dataset.saved === "false",
           "Uma sessão nova deve começar vazia e sem alterações pendentes.");
 
+        const syntaxText = String.raw`\title{Syntax}
+\chord{C}Texto % \quarter comentário
+\\literal`;
+        setText(syntaxText);
+        expect(doc.querySelector("#editor-lines .editor-command")?.textContent === "\\title" &&
+          doc.querySelector("#editor-lines .editor-delimiter")?.textContent === "{" &&
+          doc.querySelector("#editor-lines .editor-comment")?.textContent === "% \\quarter comentário",
+          "O realce deve destacar comandos e delimitadores sem colorir comandos dentro de comentários.");
+        expect(Array.from(doc.querySelectorAll("#editor-lines > div"), (line) => line.textContent).join("\n") === syntaxText,
+          "O realce deve preservar exatamente o texto apresentado pelo editor.");
+
+        setText("abc");
+        source.setSelectionRange(1, 2);
+        const tabEvent = new win.KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+        source.dispatchEvent(tabEvent);
+        expect(tabEvent.defaultPrevented && source.value === "a  c" &&
+          source.selectionStart === 3 && source.selectionEnd === 3,
+          "Tab deve substituir a seleção por dois espaços e posicionar o cursor após a indentação.");
+        source.dispatchEvent(new win.KeyboardEvent("keydown", {
+          key: "z", ctrlKey: true, bubbles: true, cancelable: true
+        }));
+        expect(source.value === "abc",
+          "A inserção de espaços por Tab deve poder ser desfeita.");
+        setText("");
+
         doc.querySelector("#new-song-template").click();
         expect(source.value.startsWith("\\title{ASA BRANCA}") &&
           doc.querySelector(".paper-title").textContent === "ASA BRANCA",
@@ -92,6 +117,47 @@
         expect(win.getComputedStyle(doc.querySelector(".chord")).fontFamily.includes("Kalam") &&
           win.getComputedStyle(doc.querySelector(".diagram-card strong")).fontFamily.includes("Kalam"),
           "Cifras e nomes de diagramas devem usar Kalam por padrão.");
+
+        const footerSettingsButton = doc.querySelector("#settings-button");
+        footerSettingsButton.click();
+        const footerToggle = doc.querySelector("#settings-show-footer");
+        expect(footerToggle.checked, "A opção de texto do rodapé deve estar ativada por padrão.");
+        doc.querySelector("#settings-cancel").click();
+
+        setText(String.raw`\title{Rodapé}
+\verse[A]
+\chord{C}Primeira página
+\endverse
+\newpage
+\verse[B]
+\chord{G}Segunda página
+\endverse`);
+        const pages = Array.from(doc.querySelectorAll(".paper-page"));
+        expect(pages.length === 2 && pages.every((page) => page.querySelector(".paper-page-footer")),
+          "O rodapé deve aparecer em cada página.");
+        const footer = pages[0].querySelector(".paper-page-footer");
+        expect(footer.querySelector(".paper-page-footer-credit").textContent === "Feito com" &&
+          footer.querySelector(".paper-page-footer-mark").textContent === "c." &&
+          footer.querySelector(".paper-page-footer-name").textContent === "chordsty" &&
+          footer.querySelector(".paper-page-footer-brand").href === "https://douglas-joziel.github.io/chordsty/" &&
+          win.getComputedStyle(footer.querySelector(".paper-page-footer-credit")).fontSize === "10.6667px",
+          "O crédito deve usar 8 pt e a marca deve continuar clicável, mantendo o restante em 10 pt.");
+
+        footerSettingsButton.click();
+        footerToggle.checked = false;
+        doc.querySelector("#settings-form").requestSubmit();
+        expect(doc.querySelectorAll(".paper-page-footer").length === 0 &&
+          win.readScoreSettings(win.getDocumentText()).settings.showFooter === false,
+          "Desativar o texto do rodapé deve ocultá-lo e salvar a configuração.");
+
+        const legacySettings = {
+          text: "#20242a", chord: "#e6532d", font: "Source Serif 4", chordFont: "Kalam",
+          fretCount: 4, capoNumbering: "arabic", instrumentType: "violao",
+          showTitle: true, showPageNumber: true
+        };
+        const legacyRead = win.readScoreSettings(`---\n\\settings${JSON.stringify(legacySettings)}\n---\n\n\\title{Compatibilidade}`);
+        expect(!legacyRead.error && legacyRead.settings.showFooter,
+          "Configurações salvas antes da opção de rodapé devem ativá-lo por padrão.");
         test.finish();
       } catch (error) {
         test.finish(error);
