@@ -1,0 +1,30 @@
+.test-result {
+  margin: 16px;
+  padding: 10px 12px;
+  border: 1px solid #d0d5dd;
+  border-left: 4px solid #98a2b3;
+  border-radius: 4px;
+  color: #1b222c;
+  background: #fff;
+  font: 13px/1.5 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.test-result[data-status="passed"] {
+  border-left-color: #1e6b41;
+  background: #f0f8f3;
+}
+
+.test-result[data-status="failed"] {
+  border-left-color: #b00020;
+  background: #fff4f4;
+}
+
+.test-frame {
+  position: fixed;
+  left: -9999px;
+  width: 1200px;
+  height: 900px;
+  border: 0;
+}

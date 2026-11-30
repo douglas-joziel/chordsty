@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Testes funcionais do editor</title>
+  <link rel="stylesheet" href="test-helper.css">
+</head>
+<body>
+  <pre id="result" class="test-result" data-status="running">Executando...</pre>
+  <iframe id="editor" class="test-frame" title="Editor de teste"></iframe>
+  <script src="test-helper.js"></script>
+  <script>
+    const frame = document.querySelector("#editor");
+    sessionStorage.removeItem("chordsty-draft-v1");
+    frame.src = "../index.html";
+    frame.addEventListener("load", () => {
+      const doc = frame.contentDocument;
+      const win = frame.contentWindow;
+      const source = doc.querySelector("#source");
+      const test = TestHelper.createRunner(document.querySelector("#result"));
+      const expect = test.assert;
+      const setText = (text) => TestHelper.setText(source, text, win);
+      try {
+        expect(source.value === "" && doc.querySelector("#document-status").dataset.saved === "false",
+          "Uma sessão nova deve começar vazia e sem alterações pendentes.");
+
+        doc.querySelector("#new-song-template").click();
+        expect(source.value.startsWith("\\title{ASA BRANCA}") &&
+          doc.querySelector(".paper-title").textContent === "ASA BRANCA",
+          "O template padrão deve inserir ASA BRANCA no editor e na visualização.");
+        expect(doc.querySelector(".paper-description").textContent === "Luiz Gonzaga & Humberto Teixeira" &&
+          doc.querySelector(".metadata-qr"),
+          "O template deve renderizar descrição e link/QR da música.");
+        expect(source.value.includes(String.raw`\tuplet{3}{\eighth \eighth \eighth}`) &&
+          doc.querySelector(".rhythm-tuplet-label")?.textContent === "3",
+          "O template deve incluir uma tercina válida.");
+
+        setText(String.raw`\title{Canção}
+\description{Artista}
+\musiclink{https://example.com/musica}
+\verse[A]
+\observation{Suave \bpm{4}{96}}
+\meter{3}{4} \chord{C}Luz \quarter \restquarter \singlebar \chord{G}vem \doublebar \chord{Am}\eighth\dot \sixteenth \finalbar \specialbar
+\tie{\chord{C}\half \singlebar \chord{G}\half}
+\tuplet{3}{\eighth \eighth \eighth} \fermata{\half}
+\endverse
+\chorus[REFRÃO]
+\chord{F}Canta
+\endchorus
+\extra[INTRODUÇÃO]
+\chord{Dm}Intro \dashedbar
+\endextra
+\dictionary[ACORDES]
+\chorddiagram[instrument=guitar,frets={-1,3,2,0,1,0},notes={X,C,E,G,C,E}]{C}
+\enddictionary`);
+        expect(doc.querySelector(".paper-title").textContent === "Canção" &&
+          doc.querySelector(".paper-description").textContent === "Artista" &&
+          doc.querySelector(".metadata-qr")?.getAttribute("aria-label") === "QR code do link da música",
+          "Título, descrição e link devem aparecer nos metadados.");
+        expect(doc.querySelectorAll(".song-section").length === 3 &&
+          doc.querySelector(".song-section-chorus") &&
+          Array.from(doc.querySelectorAll(".section-mark"), (mark) => mark.textContent).includes("INTRODUÇÃO"),
+          "Verso, refrão e seção extra devem renderizar.");
+        expect(Array.from(doc.querySelectorAll(".chord-name"), (chord) => chord.textContent)
+          .slice(0, 3).join("|") === "C|G|Am" &&
+          doc.querySelector(".song-line .chord-lyric-group .lyric").textContent.startsWith("Luz"),
+          "Os acordes devem permanecer associados à letra.");
+        expect(doc.querySelector(".rhythm-quarter") && doc.querySelector(".rhythm-eighth") &&
+          doc.querySelector(".rhythm-sixteenth") && doc.querySelector(".rhythm-restquarter"),
+          "Figuras rítmicas e pausas devem renderizar.");
+        expect(doc.querySelector(".measure-meter").getAttribute("aria-label") === "compasso 3 por 4" &&
+          doc.querySelector(".measure-meter-hidden"),
+          "O compasso informado e o compasso oculto da barra especial devem renderizar.");
+        expect(doc.querySelector(".measure-bar-single") && doc.querySelector(".measure-bar-double") &&
+          doc.querySelector(".measure-bar-final") && doc.querySelector(".measure-bar-dashed") &&
+          doc.querySelector(".measure-signature-special .measure-bar"),
+          "Barras simples, duplas, finais, tracejadas e especiais devem renderizar.");
+        expect(doc.querySelector(".rhythm-tie-line .measure-bar-single"),
+          "A ligadura deve atravessar uma barra de compasso.");
+        expect(doc.querySelector(".rhythm-tuplet-label")?.textContent === "3" &&
+          doc.querySelectorAll(".rhythm-tuplet-content .rhythm-eighth").length === 3,
+          "A tercina deve renderizar o número e suas três figuras.");
+        expect(doc.querySelector(".fermata-mark"),
+          "A fermata deve aparecer sobre a figura.");
+        expect(doc.querySelector(".section-observation").textContent.includes("Suave") &&
+          doc.querySelector(".observation-tempo").textContent.includes("96"),
+          "Observação e andamento devem aparecer no cabeçalho da seção.");
+        expect(doc.querySelector(".dictionary-section h2").textContent === "ACORDES" &&
+          doc.querySelector(".diagram[aria-label='Diagrama de C']") &&
+          doc.querySelectorAll(".diagram-string-note").length === 6,
+          "O dicionário deve exibir seu título e o diagrama com as notas.");
+        expect(win.getComputedStyle(doc.querySelector(".chord")).fontFamily.includes("Kalam") &&
+          win.getComputedStyle(doc.querySelector(".diagram-card strong")).fontFamily.includes("Kalam"),
+          "Cifras e nomes de diagramas devem usar Kalam por padrão.");
+        test.finish();
+      } catch (error) {
+        test.finish(error);
+      }
+    }, { once: true });
+  </script>
+</body>
+</html>

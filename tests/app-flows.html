@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <title>Testes dos fluxos do app</title>
+  <link rel="stylesheet" href="test-helper.css">
+</head>
+<body>
+  <pre id="result" class="test-result" data-status="running">Executando...</pre>
+  <iframe id="editor" class="test-frame" title="Editor de teste"></iframe>
+  <script src="test-helper.js"></script>
+  <script>
+    const frame = document.querySelector("#editor");
+    const draftKey = "chordsty-draft-v1";
+    sessionStorage.removeItem(draftKey);
+    frame.src = "../index.html";
+
+    frame.addEventListener("load", async () => {
+      let doc = frame.contentDocument;
+      let win = frame.contentWindow;
+      let source = doc.querySelector("#source");
+      const test = TestHelper.createRunner(document.querySelector("#result"));
+      const expect = test.assert;
+      const waitFor = (check, options) => TestHelper.waitFor(check, options);
+      const setText = (text) => TestHelper.setText(source, text, win);
+      const imageIds = [];
+      const runtimeErrors = [];
+      const runtimeWarnings = [];
+      let failure;
+
+      win.addEventListener("error", (event) => runtimeErrors.push(event.message));
+      win.console.error = (...args) => runtimeErrors.push(args.join(" "));
+      win.console.warn = (...args) => runtimeWarnings.push(args.join(" "));
+
+      try {
+        expect(source.value === "" && doc.querySelector("#document-status").dataset.saved === "false",
+          "Uma sessão nova deve começar vazia.");
+        const assets = Array.from(doc.querySelectorAll('link[href^="styles.css"], script[src*="app.js"]'));
+        expect(assets.length === 2 && assets.every((asset) =>
+          new URL(asset.getAttribute(asset.tagName === "SCRIPT" ? "src" : "href"), doc.baseURI)
+            .searchParams.get("v") === "1.0.0"),
+          "CSS e app.js devem usar a versão 1.0.0.");
+
+        setText(String.raw`\transpose{1}
+\verse[A]
+\chord{C}Sol
+\endverse`);
+        expect(doc.querySelector(".chord-name").textContent === "C#",
+          "A transposição deve atualizar a cifra para sustenido.");
+        setText(String.raw`\transpose{1}
+\preferflats
+\verse[A]
+\chord{C}Sol
+\endverse`);
+        expect(doc.querySelector(".chord-name").textContent === "Db",
+          "A preferência por bemóis deve atualizar a cifra transposta.");
+
+        setText("\\verse[A]\n");
+        source.focus();
+        doc.querySelector('[data-insert="transpose"]').click();
+        expect(source.value.includes("\\transpose{0}") &&
+          source.value.includes("\\verse[A]"),
+          "A ferramenta de transposição deve inserir o comando no editor.");
+
+        setText("");
+        source.focus();
+        doc.querySelector('[data-insert="chorddiagram-chord"]').click();
+        const dialog = doc.querySelector("#diagram-dialog");
+        const capo = doc.querySelector("#diagram-capo");
+        const openRow = doc.querySelector("#diagram-open-row");
+        expect(dialog.open && !openRow.classList.contains("diagram-editor-open-row--higher-capo"),
+          "O construtor deve iniciar com o nut chanfrado.");
+        capo.value = "1";
+        capo.dispatchEvent(new win.Event("change", { bubbles: true }));
+        const capoOneKeepsNut = !openRow.classList.contains("diagram-editor-open-row--higher-capo");
+        capo.value = "2";
+        capo.dispatchEvent(new win.Event("change", { bubbles: true }));
+        expect(capoOneKeepsNut &&
+          openRow.classList.contains("diagram-editor-open-row--higher-capo"),
+          "Capo 1 mantém o nut chanfrado; capo acima de 1 altera o desenho.");
+        doc.querySelector("#diagram-name").value = "D";
+        doc.querySelector("#diagram-name").dispatchEvent(new win.Event("input", { bubbles: true }));
+        doc.querySelector("#diagram-form").requestSubmit();
+        expect(!dialog.open && source.value.includes("\\chord{D}") &&
+          source.value.includes("capo=2") && doc.querySelector(".diagram-card strong").textContent === "D",
+          "Inserir cifra dinâmica deve criar e atualizar o acorde e seu diagrama.");
+
+        setText("\\title{Fluxo TXT}");
+        doc.querySelector("#image-button").click();
+        const imageTransfer = new win.DataTransfer();
+        const imageBytes = Uint8Array.from(
+          win.atob("R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs="),
+          (character) => character.charCodeAt(0)
+        );
+        imageTransfer.items.add(new win.File([imageBytes], "pixel.gif", { type: "image/gif" }));
+        const imageInput = doc.querySelector("#image-file");
+        imageInput.files = imageTransfer.files;
+        imageInput.dispatchEvent(new win.Event("change", { bubbles: true }));
+        await waitFor(() => !doc.querySelector("#image-settings").hidden &&
+          !doc.querySelector("#image-save").hidden, { attempts: 300 });
+        doc.querySelector("#image-form").requestSubmit();
+        await waitFor(() => source.value.includes("\\imagefile["));
+        const imageId = source.value.match(/\\imagefile\[id=(img-[a-f0-9]{32})/)[1];
+        imageIds.push(imageId);
+        await waitFor(() => doc.querySelector(".paper-image img"), { attempts: 300 });
+        expect(doc.querySelector(".image-section .section-mark").textContent === "pixel" &&
+          doc.querySelector(".paper-image img").alt === "pixel.gif",
+          "A imagem inserida deve aparecer com título e texto alternativo.");
+
+        let savedText = "";
+        let suggestedName = "";
+        win.showSaveFilePicker = async (options) => {
+          suggestedName = options.suggestedName;
+          return {
+            name: "fluxo.txt",
+            createWritable: async () => ({
+              write: async (blob) => { savedText = await blob.text(); },
+              close: async () => {}
+            })
+          };
+        };
+        doc.querySelector("#save-button").click();
+        await waitFor(() => savedText.length > 0);
+        expect(suggestedName === "fluxo-txt.txt" && savedText.includes("\\title{Fluxo TXT}") &&
+          savedText.includes("% chordsty-archive-v1:") &&
+          doc.querySelector("#document-status").dataset.saved === "true",
+          "Salvar deve exportar TXT com JSON portátil da imagem e marcar o documento como salvo.");
+        setText("");
+        doc.querySelector("#import-button").click();
+        expect(doc.querySelector("#import-dialog").open &&
+          doc.querySelector("#import-file").accept === ".txt,.md,.markdown",
+          "Abrir deve exibir a importação e aceitar os formatos de texto suportados.");
+        const transfer = new win.DataTransfer();
+        transfer.items.add(new win.File([savedText], "importada.txt", { type: "text/plain" }));
+        const input = doc.querySelector("#import-file");
+        input.files = transfer.files;
+        input.dispatchEvent(new win.Event("change", { bubbles: true }));
+        await waitFor(() => source.value.includes("\\description{") || source.value.includes("\\title{Fluxo TXT}"));
+        await waitFor(() => doc.querySelector(".paper-image img"), { attempts: 300 });
+        const importedImageId = source.value.match(/\\imagefile\[id=(img-[a-f0-9]{32})/)[1];
+        imageIds.push(importedImageId);
+        expect(source.value.includes("\\title{Fluxo TXT}") && importedImageId !== imageId &&
+          Boolean(await win.readStoredImage(importedImageId)) &&
+          doc.querySelector(".document-file-name").textContent === "importada.txt",
+          "Abrir TXT deve restaurar texto e imagem com um novo identificador.");
+
+        setText("\\title{Rascunho persistente}\nTexto alterado");
+        await waitFor(() => {
+          const draft = JSON.parse(win.sessionStorage.getItem(draftKey) || "null");
+          return draft && draft.text === win.getDocumentText();
+        });
+        const persistedText = source.value;
+        await new Promise((resolve) => {
+          frame.addEventListener("load", resolve, { once: true });
+          win.location.reload();
+        });
+        doc = frame.contentDocument;
+        win = frame.contentWindow;
+        source = doc.querySelector("#source");
+        expect(source.value === persistedText &&
+          doc.querySelector("#document-status").dataset.saved === "false",
+          "Reabrir o app deve restaurar o rascunho como não salvo.");
+
+        const zoomMenu = doc.querySelector(".zoom-menu");
+        zoomMenu.open = true;
+        doc.querySelector("#zoom-in").click();
+        expect(doc.querySelector("#zoom-percentage").value === "85%",
+          "O controle de zoom deve aplicar o próximo nível.");
+        doc.querySelector("#zoom-fit-width").click();
+        const paperWrap = doc.querySelector(".paper-wrap");
+        expect(paperWrap.scrollWidth <= paperWrap.clientWidth + 1,
+          "A visualização ajustada à largura não deve criar overflow horizontal.");
+
+        let printCalls = 0;
+        const originalTitle = doc.title;
+        win.print = () => {
+          printCalls++;
+          win.dispatchEvent(new win.Event("beforeprint"));
+          win.dispatchEvent(new win.Event("afterprint"));
+        };
+        doc.querySelector("#toolbar-export-pdf").click();
+        expect(printCalls === 1 && doc.title === originalTitle,
+          "Exportar PDF deve chamar a impressão e restaurar o título.");
+        expect(runtimeErrors.length === 0 && runtimeWarnings.length === 0,
+          "Os fluxos principais não devem produzir erros ou avisos no console.");
+      } catch (error) {
+        failure = error;
+      } finally {
+        sessionStorage.removeItem(draftKey);
+        if (imageIds.length && win) {
+          try {
+            const database = await win.openImageDatabase();
+            await new Promise((resolve, reject) => {
+              const transaction = database.transaction("images", "readwrite");
+              imageIds.forEach((id) => transaction.objectStore("images").delete(id));
+              transaction.oncomplete = resolve;
+              transaction.onerror = () => reject(transaction.error);
+              transaction.onabort = () => reject(transaction.error || new Error("Limpeza de imagem cancelada."));
+            });
+          } catch (error) {
+            failure = failure || error;
+          }
+        }
+      }
+      test.finish(failure);
+    }, { once: true });
+  </script>
+</body>
+</html>

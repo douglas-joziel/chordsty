@@ -1,0 +1,506 @@
+﻿<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>chordsty</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
+</head>
+<body class="editor-app">
+  <div class="editor-toolbar" role="toolbar" aria-label="Ferramentas da cifra">
+    <div class="brand" aria-label="chordsty">
+      <span class="brand-mark" aria-hidden="true"><span>c.</span></span>
+      <strong class="brand-name">chordsty</strong>
+    </div>
+    <span class="tool-separator" aria-hidden="true"></span>
+    <details class="tool-menu">
+      <summary class="tool-button" id="file-menu-button" aria-label="Arquivo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <details class="tool-submenu" id="new-song-submenu">
+          <summary><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M12 12v6M9 15h6"/></svg></span>Nova música</summary>
+          <div class="tool-menu-panel">
+            <button id="new-song" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5"/></svg></span>Em branco</button>
+            <button id="new-song-basic" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 12h8M8 16h6"/></svg></span>Estrutura básica</button>
+            <button id="new-song-template" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v5h5M8 11h8M8 14h8M8 17h5"/></svg></span>Exemplo completo</button>
+          </div>
+        </details>
+        <button id="import-button" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7h7l2 2h9v10H3zM12 17v-6m-3 3 3-3 3 3"/></svg></span>Importar</button>
+        <button id="save-button" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3zM7 3v6h9V3M7 21v-8h10v8"/></svg></span>Salvar</button>
+        <button id="save-as-button" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h12l3 3v15H4V3zM7 3v6h9V3M7 21v-8h10v8"/></svg></span>Salvar como...</button>
+        <button id="menu-print" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5zM15 3v5h4M12 10v7m-3-3 3 3 3-3"/></svg></span>Exportar PDF</button>
+        <div class="tool-menu-separator" role="separator"></div>
+        <button id="settings-button" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M10 4h4l.5 2 1.5.6 1.8-1 1.6 1.6-1 1.8.6 1.5 2 .5v4l-2 .5-.6 1.5 1 1.8-1.6 1.6-1.8-1-1.5.6-.5 2h-4l-.5-2-1.5-.6-1.8 1-1.6-1.6 1-1.8-.6-1.5L3 15v-4l2-.5.6-1.5-1-1.8 1.6-1.6 1.8 1 1.5-.6z" transform="translate(0 -1)"/><circle cx="12" cy="12" r="2.5"/></svg></span>Configurações</button>
+      </div>
+    </details>
+    <button class="tool-button" id="toolbar-new-song" type="button" aria-label="Nova música em branco">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h9l5 5v13H5zM14 3v5h5"/></svg>
+    </button>
+    <button class="tool-button" id="toolbar-save" type="button" aria-label="Salvar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h12l3 3v15H4V3zM7 3v6h9V3M7 21v-8h10v8"/></svg>
+    </button>
+    <input id="import-file" type="file" accept=".txt,.md,.markdown" hidden>
+    <dialog id="import-dialog" aria-labelledby="import-dialog-title">
+      <h2 id="import-dialog-title">Importar arquivo</h2>
+      <div class="image-file-label">
+        <span>Arquivo de texto</span>
+        <button id="import-dropzone" class="image-dropzone" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg>
+          <span>Arraste e solte um arquivo aqui ou clique para selecionar</span>
+          <small>TXT ou Markdown</small>
+        </button>
+      </div>
+      <div class="image-dialog-actions">
+        <button id="import-cancel" type="button" aria-label="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+      </div>
+    </dialog>
+    <span class="tool-separator" aria-hidden="true"></span>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Dados da música">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5V3ZM15 3v5h4M8 11h8M8 15h8M8 18h5"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="title"><span class="menu-icon" aria-hidden="true">Tt</span>Título da música</button>
+        <button type="button" data-insert="description"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 6h14M5 11h14M5 16h10"/></svg></span>Descrição</button>
+        <button type="button" data-insert="musiclink"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2M14 20h2m2-2h2v2M7 7h.01M17 7h.01M7 17h.01"/></svg></span>Link da música (QR Code)</button>
+        <button type="button" data-insert="references"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 10h8"/></svg></span>Referências</button>
+        <button type="button" data-insert="keywords"><span class="menu-icon" aria-hidden="true">#</span>Palavras-chave</button>
+      </div>
+    </details>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Seções da música">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h2M4 12h2M4 18h2M10 6h10M10 12h10M10 18h7"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="verse"><span class="menu-icon" aria-hidden="true">¶</span>Verso</button>
+        <button type="button" data-insert="chorus"><span class="menu-icon" aria-hidden="true">♫</span>Refrão</button>
+        <details class="tool-submenu" id="extra-section-submenu">
+          <summary><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3c.8 4.7 2.3 6.2 7 7-4.7.8-6.2 2.3-7 7-.8-4.7-2.3-6.2-7-7 4.7-.8 6.2-2.3 7-7zM19 16v5m-2.5-2.5h5"/></svg></span>Seção extra</summary>
+          <div class="tool-menu-panel">
+            <button type="button" data-insert="extraIntro"><span class="menu-icon" aria-hidden="true">I</span>Introdução</button>
+            <button type="button" data-insert="extraInterlude"><span class="menu-icon" aria-hidden="true">↔</span>Interlúdio</button>
+            <button type="button" data-insert="extraBridge"><span class="menu-icon" aria-hidden="true">P</span>Ponte</button>
+          </div>
+        </details>
+      </div>
+    </details>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Acordes e diagramas">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M9.33 5v14M14.67 5v14"/><path d="M8.1 5h2.5v6.5H8.1zM13.4 5h2.5v6.5h-2.5z" fill="currentColor" stroke="none"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="chord"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="12.2" y1="20" x2="12.2" y2="2"/><ellipse cx="9.5" cy="20" rx="3.1" ry="2.1" transform="rotate(-20 9.5 20)" fill="currentColor" stroke="none"/><ellipse cx="9.5" cy="15.5" rx="3.1" ry="2.1" transform="rotate(-20 9.5 15.5)" fill="currentColor" stroke="none"/><ellipse cx="9.5" cy="11" rx="3.1" ry="2.1" transform="rotate(-20 9.5 11)" fill="currentColor" stroke="none"/></svg></span>Acorde</button>
+        <button type="button" data-insert="extension"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 3c-4 3-4 15 0 18M16 3c4 3 4 15 0 18M10 9h4M10 15h4"/></svg></span>Extensão</button>
+        <details class="tool-submenu" id="chord-symbols-submenu">
+          <summary><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 17V6l9-2v11"/><circle cx="7" cy="17" r="2"/><circle cx="16" cy="15" r="2"/></svg></span>Símbolos</summary>
+          <div class="tool-menu-panel">
+            <button type="button" data-insert="dim"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/></svg></span>Diminuto</button>
+            <button type="button" data-insert="sh"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="9.5" y1="4" x2="9.5" y2="20"/><line x1="14.5" y1="4" x2="14.5" y2="20"/><line x1="5" y1="9.5" x2="19" y2="8.5"/><line x1="5" y1="15.5" x2="19" y2="14.5"/></svg></span>Sustenido</button>
+            <button type="button" data-insert="fl"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4v15M9 12.5c2.5-2 6-1.5 6 1.5s-3.5 4.5-6 5"/></svg></span>Bemol</button>
+            <button type="button" data-insert="dss"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17M7 7h2M7 7v2M17 7h-2M17 7v2M7 17h2M7 17v-2M17 17h-2M17 17v-2"/></svg></span>Dobrado sustenido</button>
+            <button type="button" data-insert="dfs"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M7 4v15M7 12.5c2-1.8 4.5-1.3 4.5 1.5S9 18.2 7 19M13.5 4v15M13.5 12.5c2-1.8 4.5-1.3 4.5 1.5s-2.5 4.2-4.5 5"/></svg></span>Dobrado bemol</button>
+          </div>
+        </details>
+        <button type="button" data-insert="chorddiagram-chord"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="10.7" y1="20" x2="10.7" y2="2"/><ellipse cx="8" cy="20" rx="3.1" ry="2.1" transform="rotate(-20 8 20)" fill="currentColor" stroke="none"/><ellipse cx="8" cy="15.5" rx="3.1" ry="2.1" transform="rotate(-20 8 15.5)" fill="currentColor" stroke="none"/><ellipse cx="8" cy="11" rx="3.1" ry="2.1" transform="rotate(-20 8 11)" fill="currentColor" stroke="none"/><line x1="18" y1="6" x2="18" y2="12"/><line x1="15" y1="9" x2="21" y2="9"/></svg></span>Cifra dinâmica</button>
+        <div class="tool-menu-separator" role="separator"></div>
+        <button type="button" data-insert="chorddiagram"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4v16M8 4v16M12 4v16M16 4v16M20 4v16M4 8h16M4 12h16M4 16h16"/></svg></span>Diagrama</button>
+        <button type="button" data-insert="dictionary"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 10h8"/></svg></span>Dicionário de acordes</button>
+      </div>
+    </details>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Anotações e layout">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4V5ZM8 9h8M8 12h6"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="comment"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L4 21l1.4-4.7A8.5 8.5 0 1 1 21 12Z"/><path d="M9 10.5h6M9 14h4"/></svg></span>Comentário</button>
+        <button type="button" data-insert="observation"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M21 12a8.5 8.5 0 0 1-12.3 7.6L4 21l1.4-4.7A8.5 8.5 0 1 1 21 12Z"/><path d="M12 8.5v4M12 15.5h.01"/></svg></span>Observação</button>
+        <button type="button" data-insert="endingmark"><span class="menu-icon" aria-hidden="true">1ª</span>Marcação</button>
+        <button type="button" data-insert="textbox" aria-label="Caixa de texto" aria-describedby="textbox-hint"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 9h8M8 12h8M8 15h5"/></svg></span>Caixa de texto<span class="menu-hint" id="textbox-hint" role="tooltip">Usar dentro de uma observação</span></button>
+        <button type="button" data-insert="dynamics"><span class="menu-icon" aria-hidden="true">ƒ</span>Dinâmica</button>
+        <button type="button" data-insert="songspace"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 4v16M20 4v16M7 12h10M10 9l-3 3 3 3M14 9l3 3-3 3"/></svg></span>Espaço horizontal</button>
+        <button type="button" data-insert="newpage"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 9V3h10l4 4v2M15 3v4h4M5 15v6h14v-6"/><path d="M3 12h18" stroke-dasharray="2 2"/></svg></span>Quebra de página</button>
+      </div>
+    </details>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Barras de compasso">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16M12 4v16"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="singlebar"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18"/></svg></span>Barra simples</button>
+        <button type="button" data-insert="dashedbar"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 3v3m0 3v3m0 3v1"/></svg></span>Barra tracejada</button>
+        <button type="button" data-insert="doublebar"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 3v18M15 3v18"/></svg></span>Barra dupla</button>
+        <button type="button" data-insert="finalbar"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="9" y1="4" x2="9" y2="20"/><rect x="13" y="3.2" width="3.5" height="17.6" rx="0.6" fill="currentColor" stroke="none"/></svg></span>Barra final</button>
+        <button type="button" data-insert="specialbar"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 3v18"/><path d="M4 5h8v14H4z" stroke-dasharray="2 2" opacity=".65"/></svg></span>Barra especial</button>
+      </div>
+    </details>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Notação rítmica">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 17V6M18 15V4M8 5l10-2v2L8 7z"/><ellipse cx="6" cy="18" rx="3" ry="2" transform="rotate(-20 6 18)" fill="currentColor" stroke="none"/><ellipse cx="16" cy="16" rx="3" ry="2" transform="rotate(-20 16 16)" fill="currentColor" stroke="none"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="whole"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="5" ry="2.5"/></svg></span>Semibreve</button>
+        <button type="button" data-insert="half"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="4" ry="2.5" transform="rotate(-20 10 5)"/><path d="M6 5v15"/></svg></span>Mínima</button>
+        <button type="button" data-insert="quarter"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="4" ry="2.5" transform="rotate(-20 10 5)" fill="currentColor" stroke="none"/><path d="M6 5v15"/></svg></span>Semínima</button>
+        <button type="button" data-insert="eighth"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="4" ry="2.5" transform="rotate(-20 10 5)" fill="currentColor" stroke="none"/><path d="M6 5v15M6 20c5-2 6-4 5-6"/></svg></span>Colcheia</button>
+        <button type="button" data-insert="sixteenth"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="4" ry="2.5" transform="rotate(-20 10 5)" fill="currentColor" stroke="none"/><path d="M6 5v15M6 20c5-2 6-4 5-6M6 17c5-2 6-4 5-6"/></svg></span>Semicolcheia</button>
+        <button type="button" data-insert="thirtysecond"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><ellipse cx="10" cy="5" rx="4" ry="2.5" transform="rotate(-20 10 5)" fill="currentColor" stroke="none"/><path d="M6 5v15M6 20c5-2 6-4 5-6M6 17c5-2 6-4 5-6M6 14c5-2 6-4 5-6"/></svg></span>Fusa</button>
+        <div class="tool-menu-separator" role="separator"></div>
+        <button type="button" data-insert="dot"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5" fill="currentColor" stroke="none"/></svg></span>Ponto de aumento</button>
+        <button type="button" data-insert="tie"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 7v14M15.5 7v14"/><path d="M5 4q6.5-3 13 0"/><ellipse cx="5" cy="7" rx="2.5" ry="1.5" fill="currentColor" stroke="none"/><ellipse cx="18" cy="7" rx="2.5" ry="1.5" fill="currentColor" stroke="none"/></svg></span>Ligadura</button>
+        <button type="button" data-insert="dottedtie"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 7v14M15.5 7v14"/><path d="M5 4q6.5-3 13 0" stroke-dasharray="1 3"/><ellipse cx="5" cy="7" rx="2.5" ry="1.5" fill="currentColor" stroke="none"/><ellipse cx="18" cy="7" rx="2.5" ry="1.5" fill="currentColor" stroke="none"/></svg></span>Ligadura pontilhada</button>
+        <button type="button" data-insert="tuplet"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2.5 11.8v3m0-3h5.3m8.4 0h5.3v3"/><path d="M9.4 9c1.7-1 5-.7 5.1.9.1 1-1.1 1.6-2.5 2 1.7.2 2.9.8 2.8 2.1-.1 1.9-4.7 2.1-6.2.6"/></svg></span>Quiálteras</button>
+        <button type="button" data-insert="fermata"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 16a9 9 0 0 1 18 0"/><circle cx="12" cy="15" r="2" fill="currentColor" stroke="none"/></svg></span>Fermata</button>
+        <div class="tool-menu-separator" role="separator"></div>
+        <button type="button" data-insert="restwhole"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10h16"/><rect x="7" y="10" width="10" height="4" fill="currentColor" stroke="none"/></svg></span>Pausa de semibreve</button>
+        <button type="button" data-insert="resthalf"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 14h16"/><rect x="7" y="10" width="10" height="4" fill="currentColor" stroke="none"/></svg></span>Pausa de mínima</button>
+        <button type="button" data-insert="restquarter"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14 3-5 6 4 4-4 4 4 3c-3-1-4 0-4 2"/></svg></span>Pausa de semínima</button>
+        <button type="button" data-insert="resteighth"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M16 5 9 21M7 8c4 2 7 0 9-3"/><circle cx="7" cy="7" r="2" fill="currentColor" stroke="none"/></svg></span>Pausa de colcheia</button>
+        <button type="button" data-insert="restsixteenth"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17 3 9 22M8 6c4 2 7 0 9-3M6 13c4 2 7 0 9-3"/><circle cx="8" cy="5" r="2" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="2" fill="currentColor" stroke="none"/></svg></span>Pausa de semicolcheia</button>
+        <button type="button" data-insert="restthirtysecond"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M18 2 9 22M10 5c4 2 6 0 8-3M8 11c4 2 6 0 8-3M6 17c4 2 6 0 8-3"/><circle cx="10" cy="4" r="1.75" fill="currentColor" stroke="none"/><circle cx="8" cy="10" r="1.75" fill="currentColor" stroke="none"/><circle cx="6" cy="16" r="1.75" fill="currentColor" stroke="none"/></svg></span>Pausa de fusa</button>
+      </div>
+    </details>
+    <details class="tool-menu">
+      <summary class="tool-button" aria-label="Andamento e compasso">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20 9 4h6l4 16H5ZM12 15l4-7M9 17h6"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-insert="tempo"><span class="menu-icon" aria-hidden="true">♩</span>Andamento</button>
+        <button type="button" data-insert="meter"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.5 4 9 8h6M13 4v6M12.5 14 9 18h6M13 14v6"/></svg></span>Fórmula de compasso</button>
+        <details class="tool-submenu">
+          <summary><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none"><path d="M3 20v-5h6v-5h6V5h6"/></svg></span>Transposição</summary>
+          <div class="tool-menu-panel">
+            <button type="button" data-insert="transpose"><span class="menu-icon" aria-hidden="true">↔</span>Automática</button>
+            <button type="button" data-insert="transposeFlats"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M9 4v15M9 12.5c2.5-2 6-1.5 6 1.5s-3.5 4.5-6 5"/></svg></span>Bemóis</button>
+            <button type="button" data-insert="transposeSharps"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><line x1="9.5" y1="4" x2="9.5" y2="20"/><line x1="14.5" y1="4" x2="14.5" y2="20"/><line x1="5" y1="9.5" x2="19" y2="8.5"/><line x1="5" y1="15.5" x2="19" y2="14.5"/></svg></span>Sustenidos</button>
+          </div>
+        </details>
+      </div>
+    </details>
+    <button class="tool-button" id="image-button" type="button" aria-label="Inserir ou editar imagem">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM4 16l5-5 4 4 2-2 5 5"/><circle cx="15.5" cy="9" r="1.5"/></svg>
+    </button>
+    <span class="tool-separator" aria-hidden="true"></span>
+    <details class="tool-menu layout-menu">
+      <summary class="tool-button" aria-label="Layout da área de trabalho">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="1"/><path d="M12 4v16"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <button type="button" data-layout-mode="both" aria-pressed="true"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M12 5v14"/></svg></span>Editor e visualização</button>
+        <button type="button" data-layout-mode="editor" aria-pressed="false"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M9 5v14"/></svg></span>Somente editor</button>
+        <button type="button" data-layout-mode="preview" aria-pressed="false"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M15 5v14"/></svg></span>Somente PDF</button>
+      </div>
+    </details>
+    <details class="tool-menu zoom-menu">
+      <summary class="tool-button" aria-label="Zoom da visualização">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <div class="zoom-controls" role="group" aria-label="Zoom da visualização">
+          <button id="zoom-out" type="button" aria-label="Diminuir zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.5 10.5h6m2 5 5 5"/></svg></button>
+          <label class="zoom-percentage">
+            <input id="zoom-percentage" type="text" inputmode="numeric" value="75%" aria-label="Percentual de zoom entre 50% e 200%">
+          </label>
+          <button id="zoom-in" type="button" aria-label="Aumentar zoom"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M7.5 10.5h6m-3-3v6M15.5 15.5l5 5"/></svg></button>
+        </div>
+        <div class="tool-menu-separator" role="separator"></div>
+        <button id="zoom-default" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></svg></span>Visualização padrão</button>
+        <button id="zoom-fit-width" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 12h18M3 12l4-4m-4 4 4 4m13-4-4-4m4 4-4 4"/></svg></span>Ajustar à largura</button>
+        <button id="zoom-fit-height" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M12 3 8 7m4-4 4 4m-4 13-4-4m4 4 4-4"/></svg></span>Ajustar à altura</button>
+      </div>
+    </details>
+    <button class="tool-button" id="jump-to-pdf-button" type="button" aria-label="Ir para o PDF" data-tooltip="Ir para o PDF">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3h7l4 4v14H10v-4M17 3v5h4M3 12h12m-4-4 4 4-4 4"/></svg>
+    </button>
+    <details class="tool-menu help-menu">
+      <summary class="tool-button" aria-label="Ajuda">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 4.1 1.9c-1 .8-1.6 1.2-1.6 2.6M12 17h.01"/></svg>
+      </summary>
+      <div class="tool-menu-panel">
+        <a href="ajuda.html" target="_blank" rel="noopener" id="help-link"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22zM4 5.5v14A2.5 2.5 0 0 1 6.5 17H20M8 7h8M8 10h8"/></svg></span>Guia de ajuda</a>
+        <button id="about-button" type="button"><span class="menu-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg></span>Sobre</button>
+      </div>
+    </details>
+    <button id="toolbar-export-pdf" class="toolbar-export-button" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M12 10v7m-3-3 3 3 3-3"/></svg>
+      Exportar PDF
+    </button>
+  </div>
+
+  <main class="workspace layout-both">
+    <section class="pane editor-pane" aria-label="Código da música">
+      <div class="editor-active-line-layer" aria-hidden="true">
+        <div id="active-line-highlight"></div>
+      </div>
+      <div id="editor-measure" aria-hidden="true"></div>
+      <textarea id="source" spellcheck="false" aria-label="Código da música" placeholder="Escreva sua música, use um template ou explore o menu Ajuda."></textarea>
+      <div class="editor-line-overlay" aria-hidden="true">
+        <div id="editor-lines"></div>
+      </div>
+    </section>
+
+    <section class="pane preview-pane" aria-label="Folha de cifra">
+      <div class="paper-wrap">
+        <article id="preview" class="paper" aria-live="polite"></article>
+      </div>
+    </section>
+  </main>
+  <footer class="status-bar" aria-label="Estatísticas do editor e estado do arquivo">
+    <div class="status-metrics">
+      <span class="status-chord-metric">
+        <button id="status-chords" type="button" aria-expanded="false" aria-controls="chord-list-popup">Acordes: 0</button>
+        <div id="chord-list-popup" class="chord-list-popup" role="region" aria-label="Acordes da música em ordem de aparição" hidden></div>
+      </span>
+    </div>
+    <span id="document-status" class="document-status" data-saved="false" role="status">
+      <span class="document-file-name" hidden></span>
+      <span class="status-light" aria-hidden="true"></span>
+      <span class="document-status-label">Não salvo</span>
+    </span>
+  </footer>
+
+  <dialog id="image-dialog" aria-labelledby="image-dialog-title">
+    <form id="image-form">
+      <h2 id="image-dialog-title">Inserir imagem</h2>
+      <div id="image-picker">
+        <div class="image-file-label">Arquivo de imagem</div>
+        <button id="image-dropzone" class="image-dropzone" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4m-4 4 4-4 4 4M4 16v4h16v-4"/></svg>
+          <span>Arraste e solte uma imagem aqui ou clique para selecionar</span>
+          <small>JPG, PNG ou GIF</small>
+        </button>
+      </div>
+      <input id="image-file" type="file" accept=".jpg,.jpeg,.png,.gif,image/jpeg,image/png,image/gif" hidden>
+      <div id="image-settings" hidden>
+        <label class="image-title-label">Título da imagem
+          <input id="image-title" type="text">
+        </label>
+        <div id="image-crop-preview" class="image-crop-preview">
+          <div class="image-crop-picture">
+            <img id="image-crop-image" alt="Prévia do corte">
+            <span id="image-crop-selection" aria-hidden="true"></span>
+          </div>
+        </div>
+        <div class="image-selected-file">
+          <span id="image-file-name"></span>
+          <button id="image-replace" type="button">Trocar imagem</button>
+        </div>
+        <fieldset id="image-controls" disabled>
+          <legend>Cortar as bordas</legend>
+          <div class="image-crop-controls">
+            <label>Esquerda <output id="image-left-value">0%</output><input id="image-left" type="range" min="0" max="99" value="0"></label>
+            <label>Direita <output id="image-right-value">0%</output><input id="image-right" type="range" min="0" max="99" value="0"></label>
+            <label>Acima <output id="image-top-value">0%</output><input id="image-top" type="range" min="0" max="99" value="0"></label>
+            <label>Abaixo <output id="image-bottom-value">0%</output><input id="image-bottom" type="range" min="0" max="99" value="0"></label>
+          </div>
+        </fieldset>
+        <fieldset id="image-scale-controls" disabled>
+          <legend>Escala</legend>
+          <label class="image-scale-label" for="image-scale">Fator de ajuste <output id="image-scale-value">1</output></label>
+          <input id="image-scale" type="range" min="0.000001" max="2" step="any" value="1">
+        </fieldset>
+      </div>
+      <div class="image-dialog-footer">
+        <p id="image-error" role="alert" hidden></p>
+        <div class="image-dialog-actions">
+          <button id="image-cancel" type="button" aria-label="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+          <button id="image-save" type="submit" aria-label="Inserir imagem" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+        </div>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="notice-dialog" aria-labelledby="notice-title" aria-describedby="notice-message">
+    <h2 id="notice-title">Aviso</h2>
+    <p id="notice-message"></p>
+    <div class="notice-actions">
+      <button id="notice-close" type="button" aria-label="Entendi" title="Entendi" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg>
+      </button>
+    </div>
+  </dialog>
+
+  <dialog id="diagram-dialog" aria-labelledby="diagram-dialog-title">
+    <form id="diagram-form">
+      <h2 id="diagram-dialog-title">Montar diagrama de acorde</h2>
+      <label class="diagram-instrument-field" for="diagram-instrument">Instrumento
+        <select id="diagram-instrument">
+          <option value="violao">Violão</option>
+          <option value="cavaco">Cavaco</option>
+          <option value="ukulele">Ukulele</option>
+        </select>
+      </label>
+      <label class="diagram-name-field" for="diagram-name">Nome do acorde
+        <input id="diagram-name" type="text" value="C" autocomplete="off">
+      </label>
+      <div class="diagram-editor-container" aria-label="Braço do instrumento">
+        <div class="diagram-editor-board">
+          <div class="diagram-editor-row diagram-editor-strings" id="diagram-string-labels"></div>
+          <div class="diagram-editor-row diagram-editor-open-row" id="diagram-open-row"></div>
+          <div id="diagram-fretboard"></div>
+        </div>
+      </div>
+      <fieldset class="diagram-note-fieldset" aria-label="Notas do acorde">
+        <div class="diagram-note-fields" id="diagram-note-fields"><span aria-hidden="true"></span></div>
+      </fieldset>
+      <p id="diagram-error" role="alert" hidden></p>
+      <div class="diagram-dialog-actions">
+        <button id="diagram-cancel" type="button" aria-label="Cancelar" title="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <button type="submit" aria-label="Inserir diagrama" title="Inserir diagrama"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="new-song-dialog" aria-labelledby="new-song-title" aria-describedby="new-song-message">
+    <form id="new-song-form">
+      <h2 id="new-song-title">Nova música</h2>
+      <p id="new-song-message">O conteúdo atual será apagado. Continuar?</p>
+      <p id="new-song-error" role="alert" hidden></p>
+      <div class="image-dialog-actions">
+        <button id="new-song-cancel" type="button" aria-label="Cancelar" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <button type="submit" aria-label="Confirmar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="about-dialog" aria-labelledby="about-title">
+    <h2 id="about-title">Sobre o <span class="brand-name">chordsty</span></h2>
+    <div class="about-content">
+      <span class="brand-mark" aria-hidden="true"><span>c.</span></span>
+      <p>O <span class="brand-name">chordsty</span> é um editor de cifras para criar e organizar músicas, com visualização em páginas e exportação para PDF. O texto e as imagens podem ser salvos em TXT para continuar a edição depois.</p>
+    </div>
+    <div class="image-dialog-actions">
+      <button id="about-close" type="button" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+    </div>
+  </dialog>
+
+  <dialog id="settings-dialog" aria-labelledby="settings-title">
+    <form id="settings-form">
+      <h2 id="settings-title">Configurações</h2>
+      <div class="score-settings">
+        <fieldset>
+          <legend>Tipografia</legend>
+          <div class="settings-group-fields">
+            <div class="settings-font-label"><span id="settings-font-label">Fonte principal</span>
+              <span class="settings-font-controls">
+                <span class="settings-font-dropdown">
+                <select id="settings-font" class="settings-font-native" tabindex="-1" aria-hidden="true">
+                  <option>Arvo</option>
+                  <option>Besley</option>
+                  <option>Bitter</option>
+                  <option>Caveat</option>
+                  <option>Courier Prime</option>
+                  <option>DM Sans</option>
+                  <option>Fira Code</option>
+                  <option>Fira Sans</option>
+                  <option>IBM Plex Mono</option>
+                  <option>Inter</option>
+                  <option>JetBrains Mono</option>
+                  <option>Kalam</option>
+                  <option>Lato</option>
+                  <option>Libre Baskerville</option>
+                  <option>Lora</option>
+                  <option>Mansalva</option>
+                  <option>Newsreader</option>
+                  <option>Patrick Hand</option>
+                  <option>Roboto Slab</option>
+                  <option selected>Source Serif 4</option>
+                </select>
+                <button type="button" class="settings-font-button" id="settings-font-button" role="combobox" aria-labelledby="settings-font-label" aria-haspopup="listbox" aria-expanded="false" aria-controls="settings-font-list"></button>
+                <span class="settings-font-list" id="settings-font-list" role="listbox" aria-labelledby="settings-font-label" hidden></span>
+                </span>
+              </span>
+            </div>
+            <div class="settings-font-label"><span id="settings-chord-font-label">Fonte da cifra</span>
+              <span class="settings-font-controls">
+                <input id="settings-chord-color" type="color" value="#e6532d" aria-label="Cor da cifra">
+                <span class="settings-font-dropdown">
+                <select id="settings-chord-font" class="settings-font-native" tabindex="-1" aria-hidden="true">
+                  <option>Arvo</option>
+                  <option>Besley</option>
+                  <option>Bitter</option>
+                  <option>Caveat</option>
+                  <option>Courier Prime</option>
+                  <option>DM Sans</option>
+                  <option>Fira Code</option>
+                  <option>Fira Sans</option>
+                  <option>IBM Plex Mono</option>
+                  <option>Inter</option>
+                  <option>JetBrains Mono</option>
+                  <option selected>Kalam</option>
+                  <option>Lato</option>
+                  <option>Libre Baskerville</option>
+                  <option>Lora</option>
+                  <option>Mansalva</option>
+                  <option>Newsreader</option>
+                  <option>Patrick Hand</option>
+                  <option>Roboto Slab</option>
+                  <option>Source Serif 4</option>
+                </select>
+                <button type="button" class="settings-font-button" id="settings-chord-font-button" role="combobox" aria-labelledby="settings-chord-font-label" aria-haspopup="listbox" aria-expanded="false" aria-controls="settings-chord-font-list"></button>
+                <span class="settings-font-list" id="settings-chord-font-list" role="listbox" aria-labelledby="settings-chord-font-label" hidden></span>
+                </span>
+              </span>
+            </div>
+          </div>
+        </fieldset>
+        <div class="settings-paired-fields">
+          <fieldset>
+            <legend>Diagramas</legend>
+            <div class="settings-group-fields">
+              <label for="settings-instrument-type">Instrumento padrão
+                <select id="settings-instrument-type">
+                  <option value="violao">Violão</option>
+                  <option value="cavaco">Cavaco</option>
+                  <option value="ukulele">Ukulele</option>
+                </select>
+              </label>
+              <label for="settings-fret-count">Quantidade de casas
+                <select id="settings-fret-count">
+                  <option value="4">4 casas</option>
+                  <option value="5">5 casas</option>
+                  <option value="6">6 casas</option>
+                </select>
+              </label>
+              <label for="settings-capo-numbering">Numeração do capo
+                <select id="settings-capo-numbering">
+                  <option value="arabic">1, 2, 3, ...</option>
+                  <option value="ordinal">1ª, 2ª, 3ª, ...</option>
+                  <option value="roman">I, II, III, ...</option>
+                </select>
+              </label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Cabeçalho</legend>
+            <div class="settings-group-fields">
+              <label for="settings-show-title">Exibir título da música
+                <span class="settings-switch">
+                  <input id="settings-show-title" type="checkbox" role="switch" checked>
+                  <span class="settings-switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+              <label for="settings-show-page-number">Exibir número da página
+                <span class="settings-switch">
+                  <input id="settings-show-page-number" type="checkbox" role="switch" checked>
+                  <span class="settings-switch-track" aria-hidden="true"></span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+        </div>
+      </div>
+      <p id="settings-error" role="alert" hidden></p>
+      <div class="settings-actions image-dialog-actions">
+        <button id="settings-cancel" type="button" aria-label="Cancelar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg></button>
+        <button type="submit" aria-label="Aplicar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 5 5 9-10"/></svg></button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="vendor\qrcode-generator.js?v=1.0.0"></script>
+  <script src="images.js?v=1.0.0"></script>
+  <script src="file-actions.js?v=1.0.3"></script>
+  <script src="app.js?v=1.0.0"></script>
+</body>
+</html>
