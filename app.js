@@ -596,7 +596,6 @@ function updateDiagramNote(stringIndex) {
 }
 
 function renderDiagramEditor() {
-  diagramOpenRow.classList.toggle("diagram-editor-open-row--higher-capo", diagramState.capo > 1);
   diagramStrings.forEach((string, stringIndex) => {
     const fret = diagramState.frets[stringIndex];
     const openButton = diagramOpenButtons[stringIndex];
@@ -2099,7 +2098,7 @@ function diagramText(value) {
   return formatChordText(value);
 }
 
-function createDiagram(entry, fretCount, capoNumbering) {
+function createDiagram(entry, fretCount) {
   const { frets, notes, barreFret, barreStart, barreEnd, capo } = entry;
   const stringCount = frets.length;
   const stringSpacing = 80 / (stringCount - 1);
@@ -2134,7 +2133,7 @@ function createDiagram(entry, fretCount, capoNumbering) {
       class: "diagram-barre"
     });
   }
-  const capoLabel = capo ? formatCapoNumber(capo, capoNumbering) : "";
+  const capoLabel = capo ? formatCapoNumber(capo, "roman") : "";
   if (capoLabel) {
     const label = add("text", { x: 87, y: 13, class: "diagram-note diagram-fret-label" });
     label.textContent = capoLabel;
@@ -2154,7 +2153,7 @@ function createDiagram(entry, fretCount, capoNumbering) {
   return svg;
 }
 
-function appendDictionary(container, diagrams, title, fretCount, capoNumbering, sourceLine) {
+function appendDictionary(container, diagrams, title, fretCount, sourceLine) {
   if (!title && !diagrams.some(Boolean)) {
     diagrams.forEach(() => container.append(renderLine("")));
     return;
@@ -2191,7 +2190,7 @@ function appendDictionary(container, diagrams, title, fretCount, capoNumbering, 
       error.textContent = entry.error;
       card.append(error);
     } else {
-      card.append(createDiagram(entry, fretCount, capoNumbering));
+      card.append(createDiagram(entry, fretCount));
     }
     grid.append(card);
   });
@@ -2852,7 +2851,6 @@ function render(sourceText) {
     } else if (block.type === "dictionary") {
       appendDictionary(content, block.diagrams, block.title,
         scoreSettings.error ? defaultScoreSettings.fretCount : scoreSettings.settings.fretCount,
-        scoreSettings.error ? defaultScoreSettings.capoNumbering : scoreSettings.settings.capoNumbering,
         block.sourceLine);
     } else if (block.type === "image") {
       const element = createImageBlock(block.options, block.title);

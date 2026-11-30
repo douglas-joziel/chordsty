@@ -76,8 +76,21 @@
         const dialog = doc.querySelector("#diagram-dialog");
         const capo = doc.querySelector("#diagram-capo");
         const openRow = doc.querySelector("#diagram-open-row");
-        expect(dialog.open && !openRow.classList.contains("diagram-editor-open-row--higher-capo"),
-          "O construtor deve iniciar com o nut chanfrado.");
+        expect(dialog.open, "O construtor de cifra dinâmica deve abrir.");
+        const nutStyle = () => {
+          const style = win.getComputedStyle(openRow, "::after");
+          return [style.height, style.backgroundColor, style.clipPath].join("|");
+        };
+        const originalNut = nutStyle();
+        const checkNutWithCapos = () => {
+          for (const value of ["1", "2", "3", "12", ""]) {
+            capo.value = value;
+            capo.dispatchEvent(new win.Event("change", { bubbles: true }));
+            expect(nutStyle() === originalNut && parseFloat(win.getComputedStyle(openRow, "::after").height) > 1,
+              `O nut deve permanecer visível com capo ${value || "desativado"}.`);
+          }
+        };
+        checkNutWithCapos();
         const dialogActions = Array.from(dialog.querySelectorAll(".diagram-dialog-actions button"));
         const settingsActions = Array.from(doc.querySelectorAll(".settings-actions button"));
         const comparedStyles = [
@@ -92,20 +105,42 @@
           return comparedStyles.every((property) => buttonStyle[property] === settingsStyle[property]) &&
             iconStyle.width === settingsIconStyle.width && iconStyle.height === settingsIconStyle.height;
         }), "Os botões do diagrama devem ter a mesma aparência dos botões de configurações.");
-        capo.value = "1";
-        capo.dispatchEvent(new win.Event("change", { bubbles: true }));
-        const capoOneKeepsNut = !openRow.classList.contains("diagram-editor-open-row--higher-capo");
         capo.value = "2";
         capo.dispatchEvent(new win.Event("change", { bubbles: true }));
-        expect(capoOneKeepsNut &&
-          openRow.classList.contains("diagram-editor-open-row--higher-capo"),
-          "Capo 1 mantém o nut chanfrado; capo acima de 1 altera o desenho.");
         doc.querySelector("#diagram-name").value = "D";
         doc.querySelector("#diagram-name").dispatchEvent(new win.Event("input", { bubbles: true }));
         doc.querySelector("#diagram-form").requestSubmit();
         expect(!dialog.open && source.value.includes("\\chord{D}") &&
           source.value.includes("capo=2") && doc.querySelector(".diagram-card strong").textContent === "D",
           "Inserir cifra dinâmica deve criar e atualizar o acorde e seu diagrama.");
+        expect(doc.querySelector(".diagram-fret-label")?.textContent === "II" &&
+          doc.querySelector(".diagram-nut"),
+          "O diagrama da cifra dinâmica deve exibir o nut e o capo em algarismos romanos.");
+        expect(win.getComputedStyle(doc.querySelector(".diagram-fret-label")).fontFamily ===
+          win.getComputedStyle(doc.querySelector(".diagram-card strong")).fontFamily,
+          "O numeral do capo deve usar a mesma fonte da cifra.");
+
+        setText("\\dictionary[ACORDES]\n\n\\enddictionary");
+        doc.querySelector("#settings-button").click();
+        doc.querySelector("#settings-capo-numbering").value = "ordinal";
+        doc.querySelector("#settings-chord-font").value = "Arvo";
+        doc.querySelector("#settings-form").requestSubmit();
+        source.focus();
+        const dictionaryPosition = source.value.indexOf("\\enddictionary");
+        source.setSelectionRange(dictionaryPosition, dictionaryPosition);
+        doc.querySelector('[data-insert="chorddiagram"]').click();
+        expect(dialog.open && capo.options[3].textContent === "3ª",
+          "O seletor de capo do diagrama deve respeitar a numeração configurada.");
+        checkNutWithCapos();
+        capo.value = "12";
+        capo.dispatchEvent(new win.Event("change", { bubbles: true }));
+        doc.querySelector("#diagram-form").requestSubmit();
+        expect(!dialog.open && source.value.includes("capo=12") &&
+          doc.querySelector(".diagram-fret-label")?.textContent === "XII" &&
+          doc.querySelector(".diagram-nut"),
+          "O diagrama deve exibir o nut e o capo em algarismos romanos, independentemente do seletor.");
+        expect(win.getComputedStyle(doc.querySelector(".diagram-fret-label")).fontFamily.includes("Arvo"),
+          "O numeral do capo deve acompanhar a fonte configurada para a cifra.");
 
         setText("\\title{Fluxo TXT}");
         doc.querySelector("#image-button").click();

@@ -1772,14 +1772,6 @@ body.editor-app {
   pointer-events: none;
 }
 
-.diagram-editor-open-row--higher-capo::after {
-  right: 53px;
-  left: 53px;
-  height: 1px;
-  background: #555d68;
-  clip-path: none;
-}
-
 .diagram-editor-open-button {
   justify-self: center;
   width: 24px;
@@ -3766,7 +3758,8 @@ body.editor-app {
   text-anchor: middle;
 }
 
-.diagram-string-note {
+.diagram-string-note,
+.diagram-fret-label {
   font-family: var(--score-chord-font, "Kalam", cursive);
 }
 
