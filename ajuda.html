@@ -3,75 +3,298 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Ajuda — chordsty</title>
-  <link rel="stylesheet" href="styles.css">
+  <title>Ajuda e guia de uso — chordsty</title>
+  <link rel="stylesheet" href="styles.css?v=1.0.0">
   <style>
-    body.help-page { min-width: 0; }
-    .help-header { justify-content: space-between; color: #fff; background: #1b222c; border-color: #111820; }
-    .help-brand { color: inherit; text-decoration: none; }
-    .help-layout { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 24px; max-width: 1200px; margin: 24px auto 48px; padding: 0 12px; align-items: start; }
-    .help-nav, .help-content { border: 1px solid var(--line); border-radius: 6px; background: var(--paper); }
-    .help-nav { position: sticky; top: 16px; padding: 12px; }
-    .help-nav strong { display: block; margin-bottom: 8px; font-size: 14px; }
-    .help-nav a { display: block; padding: 4px 0; color: var(--accent); font-size: 13px; text-decoration: none; }
-    .help-nav a:hover { text-decoration: underline; }
-    .help-content { min-width: 0; padding: 24px; font-size: 16px; line-height: 1.65; }
-    .help-content a { color: var(--accent); }
-    .help-content h1 { margin: 0 0 8px; font-size: 26px; }
-    .help-content h2 { margin: 28px 0 8px; font-size: 20px; }
-    .help-content h3 { margin: 18px 0 6px; font-size: 17px; }
-    .help-content p { margin: 8px 0; }
-    .help-content ul, .help-content ol { padding-left: 22px; }
-    .help-content li { margin: 5px 0; }
-    .help-content code { color: var(--accent); font-size: .92em; }
-    .help-content pre { overflow-x: auto; padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #f7f8f8; line-height: 1.45; }
-    .help-content pre code { color: var(--ink); }
-    .help-intro { color: var(--muted); }
-    @media (max-width: 700px) {
-      .help-layout { grid-template-columns: minmax(0, 1fr); gap: 12px; width: calc(100% - 20px); margin: 12px auto 24px; padding: 0; }
-      .help-nav { position: static; display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 12px; }
-      .help-nav strong { flex-basis: 100%; }
-      .help-nav a { padding: 2px 0; }
-      .help-content { padding: 20px 16px; }
-      .help-header .brand { gap: 7px; }
-      .help-header .brand-mark { width: 30px; height: 30px; }
+    body.help-page {
+      min-width: 0;
+      background: #f4f5f6;
+    }
+
+    .help-header {
+      justify-content: space-between;
+    }
+
+    .help-brand {
+      color: var(--ink);
+      text-decoration: none;
+    }
+
+    .help-layout {
+      display: grid;
+      grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
+      gap: 24px;
+      max-width: 1200px;
+      margin: 28px auto 56px;
+      padding: 0 16px;
+      align-items: start;
+    }
+
+    .help-nav,
+    .help-content {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--paper);
+    }
+
+    .help-nav {
+      position: sticky;
+      top: 16px;
+      padding: 16px;
+    }
+
+    .help-nav h2 {
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .help-nav ul {
+      display: grid;
+      gap: 2px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .help-nav a {
+      display: block;
+      padding: 7px 9px;
+      border-radius: 5px;
+      color: var(--ink);
+      font-size: 13px;
+      line-height: 1.4;
+      text-decoration: none;
+    }
+
+    .help-nav a:hover {
+      color: var(--accent);
+      background: #e7e9ee;
+    }
+
+    .help-nav a:focus-visible,
+    .help-brand:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .help-content {
+      min-width: 0;
+      padding: clamp(24px, 4vw, 48px);
+      font-size: 16px;
+      line-height: 1.7;
+    }
+
+    .help-content h1 {
+      margin: 0 0 10px;
+      font-size: clamp(28px, 4vw, 36px);
+      line-height: 1.2;
+      letter-spacing: -.025em;
+    }
+
+    .help-intro {
+      max-width: 68ch;
+      margin: 0;
+      color: var(--muted);
+      font-size: 18px;
+      line-height: 1.55;
+    }
+
+    .help-content section {
+      margin-top: 40px;
+      scroll-margin-top: 20px;
+    }
+
+    .help-content h2 {
+      margin: 0 0 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--line);
+      font-size: 23px;
+      line-height: 1.3;
+    }
+
+    .help-content h3 {
+      margin: 24px 0 6px;
+      font-size: 17px;
+      line-height: 1.4;
+    }
+
+    .help-content p {
+      max-width: 76ch;
+      margin: 10px 0;
+    }
+
+    .help-content ul,
+    .help-content ol {
+      padding-left: 24px;
+    }
+
+    .help-content li {
+      margin: 7px 0;
+      padding-left: 2px;
+    }
+
+    .help-content a {
+      color: var(--accent);
+      text-underline-offset: 2px;
+    }
+
+    .help-content code {
+      color: var(--accent);
+      font-size: .92em;
+      overflow-wrap: anywhere;
+    }
+
+    .help-content pre {
+      overflow-x: auto;
+      margin: 16px 0;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #f7f8f8;
+      line-height: 1.5;
+    }
+
+    .help-content pre code {
+      color: var(--ink);
+      overflow-wrap: normal;
+    }
+
+    .help-note {
+      margin: 16px 0;
+      padding: 12px 16px;
+      border-left: 3px solid var(--accent);
+      border-radius: 0 5px 5px 0;
+      background: #f1f6f2;
+    }
+
+    .help-note p {
+      margin: 0;
+    }
+
+    .help-skip-link {
+      position: absolute;
+      z-index: 3;
+      top: 8px;
+      left: 8px;
+      padding: 8px 12px;
+      border-radius: 5px;
+      color: #fff;
+      background: var(--ink);
+      transform: translateY(-150%);
+    }
+
+    .help-skip-link:focus {
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .help-header {
+        padding: 0 16px;
+      }
+
+      .help-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 14px;
+        margin: 16px auto 32px;
+      }
+
+      .help-nav {
+        position: static;
+      }
+
+      .help-nav ul {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        column-gap: 8px;
+      }
+
+      .help-content {
+        padding: 24px;
+      }
+    }
+
+    @media (max-width: 460px) {
+      .help-header {
+        padding: 0 12px;
+      }
+
+      .help-header .brand {
+        gap: 7px;
+      }
+
+      .help-header .brand-mark {
+        width: 30px;
+        height: 30px;
+      }
+
+      .help-layout {
+        width: calc(100% - 16px);
+        padding: 0;
+      }
+
+      .help-content {
+        padding: 22px 18px;
+        font-size: 15px;
+      }
+
+      .help-content section {
+        margin-top: 32px;
+      }
+
+      .help-content pre {
+        padding: 12px;
+        font-size: 13px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .help-nav ul {
+        grid-template-columns: minmax(0, 1fr);
+      }
     }
   </style>
 </head>
 <body class="help-page">
+  <a class="help-skip-link" href="#conteudo">Pular para o conteúdo</a>
   <header class="editor-toolbar help-header">
     <a class="brand help-brand" href="index.html" aria-label="chordsty">
       <span class="brand-mark" aria-hidden="true"><span>c.</span></span>
       <strong class="brand-name">chordsty</strong>
     </a>
   </header>
-  <div class="help-layout">
-    <nav class="help-nav" aria-label="Conteúdo da ajuda">
-      <strong>Guia de ajuda</strong>
-      <a href="#comecar">Começar</a>
-      <a href="#arquivo">Arquivos</a>
-      <a href="#dados">Dados</a>
-      <a href="#secoes">Cifras</a>
-      <a href="#compasso">Ritmo</a>
-      <a href="#transposicao">Transposição</a>
-      <a href="#diagramas">Diagramas</a>
-      <a href="#imagens">Imagens</a>
-      <a href="#duvidas">Dúvidas</a>
-    </nav>
-    <main class="help-content">
-      <h1>Guia de ajuda</h1>
-      <p class="help-intro">Aprenda a criar, editar e salvar suas cifras. Deixe este guia aberto em outra aba para consultá-lo enquanto trabalha.</p>
 
-      <section id="comecar">
-        <h2>Como começar</h2>
+  <div class="help-layout">
+    <nav class="help-nav" aria-label="Seções do guia">
+      <h2>Neste guia</h2>
+      <ul>
+        <li><a href="#comecar">Primeiros passos</a></li>
+        <li><a href="#arquivo">Arquivos e configurações</a></li>
+        <li><a href="#dados">Dados da música</a></li>
+        <li><a href="#secoes">Seções e cifras</a></li>
+        <li><a href="#textos">Textos e anotações</a></li>
+        <li><a href="#compasso">Ritmo e compasso</a></li>
+        <li><a href="#transposicao">Transposição</a></li>
+        <li><a href="#diagramas">Diagramas</a></li>
+        <li><a href="#imagens">Imagens</a></li>
+        <li><a href="#visualizacao">Visualização</a></li>
+        <li><a href="#duvidas">Dúvidas frequentes</a></li>
+      </ul>
+    </nav>
+
+    <main class="help-content" id="conteudo">
+      <h1>Guia de uso do chordsty</h1>
+      <p class="help-intro">Aprenda a criar, editar e salvar cifras. Você pode consultar este guia em outra aba enquanto trabalha no editor.</p>
+
+      <section id="comecar" aria-labelledby="comecar-titulo">
+        <h2 id="comecar-titulo">Primeiros passos</h2>
         <ol>
-          <li>Escreva no editor à esquerda. A folha à direita mostra o resultado enquanto você digita.</li>
-          <li>Para partir de um exemplo, escolha <strong>Arquivo &gt; Nova música &gt; Exemplo completo</strong>. Se já houver texto, confirme antes de substituí-lo.</li>
-          <li>Use os menus da barra para inserir comandos na posição do cursor. Você também pode escrever ou editar os comandos diretamente.</li>
-          <li>Quando terminar, escolha <strong>Arquivo &gt; Salvar</strong> para guardar um TXT editável e <strong>Exportar PDF</strong> para imprimir ou gerar um PDF.</li>
+          <li>Digite no editor. A visualização ao lado atualiza o resultado enquanto você escreve.</li>
+          <li>Para começar com um modelo, abra <strong>Arquivo &gt; Nova música</strong> e escolha <strong>Em branco</strong>, <strong>Estrutura básica</strong> ou <strong>Exemplo completo</strong>. Se já houver conteúdo, o editor pedirá confirmação antes de substituí-lo.</li>
+          <li>Use os menus da barra de ferramentas para inserir comandos no cursor. Também é possível escrever e editar os comandos diretamente.</li>
+          <li>Salve o arquivo como TXT para continuar editando depois. Para imprimir ou gerar uma cópia em PDF, use <strong>Exportar PDF</strong>.</li>
         </ol>
-        <h3>Experimente uma primeira cifra</h3>
-        <p>Copie o exemplo abaixo para o editor. Troque o texto entre chaves pelos seus dados e observe os acordes sobre a letra:</p>
+
+        <h3>Experimente uma cifra</h3>
+        <p>Copie este exemplo para o editor e troque o texto entre chaves pelos dados da sua música:</p>
         <pre><code>\title{Minha música}
 \description{Descrição}
 
@@ -79,30 +302,37 @@
 \chord{C}Primeira linha da música
 \chord{G}Segunda linha da música
 \endverse</code></pre>
-        <p>Um comando começa com <code>\</code>. Em <code>\title{Minha música}</code>, por exemplo, o conteúdo fica entre chaves. Em <code>\verse[A]</code>, a identificação entre colchetes é opcional; termine o verso com <code>\endverse</code>. Ao selecionar texto antes de inserir alguns comandos pelo menu, a seleção é usada como conteúdo.</p>
-        <p>A folha começa em branco e não exige título. Linhas vazias criam espaço na folha; o conteúdo é dividido em páginas A4 automaticamente.</p>
+        <p>Os comandos começam com uma barra invertida (<code>\</code>). Em <code>\title{Minha música}</code>, o valor fica entre chaves. Em <code>\verse[A]</code>, o nome entre colchetes identifica a seção e é opcional. O comando <code>\endverse</code> encerra o verso.</p>
+        <p>Ao inserir alguns comandos pelo menu, o texto selecionado no editor pode ser usado como conteúdo. A folha também pode começar sem título: linhas em branco criam espaço, e a paginação em formato A4 é automática.</p>
       </section>
 
-      <section id="arquivo">
-        <h2>Arquivos e configurações</h2>
+      <section id="arquivo" aria-labelledby="arquivo-titulo">
+        <h2 id="arquivo-titulo">Arquivos e configurações</h2>
+        <h3>Criar, importar e salvar</h3>
         <ul>
-          <li><strong>Nova música &gt; Em branco:</strong> limpa o editor; o ícone de nova música na barra faz o mesmo. <strong>Exemplo completo</strong> carrega um exemplo preenchido. Se houver conteúdo, confirme a substituição; ela pode ser desfeita.</li>
-          <li><strong>Importar:</strong> selecione ou arraste um arquivo TXT ou Markdown em UTF-8. A importação substitui o conteúdo atual após confirmação; o texto deve usar a sintaxe do <span class="brand-name">chordsty</span> para ser interpretado como cifra.</li>
-          <li><strong>Salvar:</strong> guarda um TXT editável e sugere o título em minúsculas, com hífens no lugar dos espaços; o nome pode ser alterado na janela de salvamento. O ícone na barra de ferramentas executa a mesma ação. As imagens utilizadas são incluídas para permitir a restauração ao importar o arquivo.</li>
-          <li><strong>Salvar como...:</strong> permite escolher outro arquivo. Em navegadores sem essa opção, baixa uma cópia. Ctrl+S (ou Cmd+S no macOS) também salva o TXT.</li>
-          <li><strong>Exportar PDF:</strong> abre a janela de impressão do navegador. Escolha <strong>Salvar como PDF</strong> no destino ou selecione uma impressora. O botão na barra e Ctrl+P também abrem a impressão.</li>
-          <li><strong>Configurações:</strong> altera as fontes principal e da cifra, a cor da cifra, instrumento padrão, casas e numeração do capo dos diagramas, além da exibição do título e do número da página.</li>
+          <li><strong>Nova música:</strong> <strong>Em branco</strong> limpa o editor; o botão de nova música na barra faz o mesmo. <strong>Estrutura básica</strong> e <strong>Exemplo completo</strong> carregam modelos. Se houver conteúdo, confirme a substituição. Essa ação pode ser desfeita.</li>
+          <li><strong>Importar:</strong> selecione ou arraste um arquivo TXT ou Markdown codificado em UTF-8. A importação substitui o conteúdo atual após confirmação. Para ser interpretado como cifra, o texto deve usar a sintaxe do <span class="brand-name">chordsty</span>.</li>
+          <li><strong>Salvar:</strong> guarda um TXT editável e sugere um nome com base no título da música, em minúsculas e com hífens no lugar dos espaços. Você pode alterar o nome na janela de salvamento. As imagens usadas são incluídas no arquivo para que possam ser restauradas ao importá-lo.</li>
+          <li><strong>Salvar como...</strong> permite escolher outro arquivo. Em navegadores sem essa opção, o editor baixa uma cópia. <kbd>Ctrl</kbd>+<kbd>S</kbd> (ou <kbd>Cmd</kbd>+<kbd>S</kbd> no macOS) também salva o TXT.</li>
+          <li><strong>Exportar PDF:</strong> abre a janela de impressão do navegador. Escolha <strong>Salvar como PDF</strong> como destino ou selecione uma impressora. O botão da barra e <kbd>Ctrl</kbd>+<kbd>P</kbd> abrem a impressão.</li>
         </ul>
-        <p>Em navegadores compatíveis, escolha o arquivo na primeira vez; os próximos salvamentos na mesma página atualizam esse arquivo, sujeitos às permissões do navegador. Ao recarregar ou fechar a página, importar ou criar outra música, escolha o arquivo novamente. Em outros navegadores, cada salvamento gera um download. O arquivo TXT não é salvo automaticamente; o rascunho da sessão é uma recuperação temporária e não substitui o arquivo.</p>
-        <p>A barra inferior mostra o nome escolhido ou importado; para downloads, mostra apenas o nome sugerido. Com alterações não salvas, o navegador pode avisar antes de fechar ou recarregar, mas esse aviso não é garantido.</p>
-        <p>O rascunho não salvo é mantido na sessão desta aba e pode ser restaurado ao recarregá-la. Ele pode ser perdido ao encerrar a sessão ou limpar os dados do navegador; não é sincronizado entre abas e não substitui o TXT. As imagens também dependem do armazenamento do navegador.</p>
-        <p>As configurações são guardadas no início do TXT, entre linhas <code>---</code>. Esse bloco fica oculto no editor e é gerenciado pelo diálogo <strong>Configurações</strong>; as configurações acompanham o arquivo e podem ser desfeitas.</p>
-        <p><strong>Importante:</strong> o PDF serve para visualizar ou imprimir, não para continuar editando no chordsty. Guarde o TXT e uma cópia das imagens originais. A forma de salvar pode variar conforme o navegador.</p>
+
+        <h3>Salvar no navegador e recuperar o rascunho</h3>
+        <p>Em navegadores compatíveis, escolha o arquivo na primeira vez. Os próximos salvamentos podem atualizar esse mesmo arquivo, conforme as permissões do navegador. Depois de recarregar ou fechar a página, importar um arquivo ou criar outra música, será necessário escolher o arquivo novamente. Em outros navegadores, cada salvamento gera um download.</p>
+        <p>O TXT não é salvo automaticamente. O rascunho da aba pode ser restaurado ao recarregá-la, mas é temporário: pode se perder quando a sessão termina ou os dados do navegador são apagados, e não é sincronizado entre abas. Ele não substitui o arquivo salvo. As imagens também dependem do armazenamento do navegador.</p>
+        <p>A barra inferior mostra o nome do arquivo escolhido ou importado; nos downloads, mostra apenas o nome sugerido. O estado do arquivo indica se há alterações em relação à última versão salva. O navegador pode avisar antes de fechar ou recarregar a página com alterações pendentes, mas esse aviso não é garantido.</p>
+
+        <h3>Configurações</h3>
+        <p>O diálogo <strong>Configurações</strong> permite alterar as fontes principal e da cifra, a cor da cifra, o instrumento padrão, o número de casas e a numeração do capo nos diagramas, além da exibição do título e do número da página.</p>
+        <p>As configurações são guardadas no início do TXT, entre linhas <code>---</code>. Esse bloco fica oculto no editor e é gerenciado pelo diálogo <strong>Configurações</strong>. Assim, elas acompanham o arquivo e podem ser desfeitas.</p>
+        <aside class="help-note">
+          <p><strong>Importante:</strong> o PDF serve para visualizar ou imprimir, não para continuar editando no chordsty. Guarde o TXT e, se possível, uma cópia das imagens originais. A forma de salvar pode variar conforme o navegador.</p>
+        </aside>
       </section>
 
-      <section id="dados">
-        <h2>Dados da música</h2>
-        <p>No menu <strong>Dados da música</strong>, escolha o campo desejado e preencha as chaves. Os campos são opcionais. Um link HTTP ou HTTPS gera um QR Code clicável; referências e palavras-chave aparecem na primeira página.</p>
+      <section id="dados" aria-labelledby="dados-titulo">
+        <h2 id="dados-titulo">Dados da música</h2>
+        <p>No menu <strong>Dados da música</strong>, escolha um campo e preencha o valor entre chaves. Todos os campos são opcionais. Um endereço HTTP ou HTTPS em <code>\musiclink</code> gera um QR Code clicável; referências e palavras-chave aparecem na primeira página.</p>
         <pre><code>\title{Minha música}
 \description{Descrição}
 \musiclink{https://example.com/musica}
@@ -111,9 +341,9 @@
         <p>Use duas barras invertidas (<code>\\</code>) para separar referências ou palavras-chave. Cada item aparece em uma linha. O QR Code é gerado localmente.</p>
       </section>
 
-      <section id="secoes">
-        <h2>Seções e cifras</h2>
-        <p>No menu <strong>Seções da música</strong>, escolha <strong>Verso</strong>, <strong>Refrão</strong> ou <strong>Seção extra</strong>. Escreva o conteúdo entre o comando de abertura e o de fechamento correspondente. A identificação entre colchetes é opcional; o refrão recebe recuo e letra em itálico.</p>
+      <section id="secoes" aria-labelledby="secoes-titulo">
+        <h2 id="secoes-titulo">Seções e cifras</h2>
+        <p>No menu <strong>Seções da música</strong>, escolha <strong>Verso</strong>, <strong>Refrão</strong> ou <strong>Seção extra</strong>. Escreva o conteúdo entre os comandos de abertura e fechamento correspondentes. A identificação entre colchetes é opcional. O refrão recebe recuo e texto em itálico.</p>
         <pre><code>\verse[A]
 \chord{C}Uma linha com \chord{G}acordes
 \endverse
@@ -123,29 +353,37 @@
 \extra[INTRODUÇÃO]
 \chord{C} \chord{G}
 \endextra</code></pre>
-        <p>Para posicionar um acorde, coloque <code>\chord{C}</code> imediatamente antes da sílaba: em <code>Ca\chord{G}minho</code>, o G fica sobre “minho”. Separe acordes por vírgula para colocá-los sobre a mesma sílaba; use chaves para delimitar a sílaba quando necessário, como em <code>\chord{C,G}{Mu}sica</code>. Traços entre sílabas são calculados automaticamente quando há espaço.</p>
-        <p>Use <code>b</code>, <code>#</code>, <code>bb</code> ou <code>x</code> para acidentes; <code>\sh</code>, <code>\fl</code>, <code>\dss</code> e <code>\dfs</code> também podem ser usados. <code>\songspace</code> acrescenta espaço entre elementos.</p>
-        <p>Para empilhar duas alterações ao lado de um acorde, use <code>\ext{superior}{inferior}</code> dentro de <code>\chord{...}</code>. O primeiro valor aparece em cima e o segundo, embaixo:</p>
+        <h3>Posicionar acordes sobre a letra</h3>
+        <p>Coloque <code>\chord{C}</code> imediatamente antes da sílaba onde o acorde deve aparecer. Por exemplo, em <code>Ca\chord{G}minho</code>, o G fica sobre “minho”. Para colocar mais de um acorde sobre a mesma sílaba, separe os acordes por vírgula e delimite a sílaba entre chaves: <code>\chord{C,G}{Mu}sica</code>. Quando houver espaço, os traços entre sílabas são calculados automaticamente.</p>
+        <p>Para indicar acidentes, use <code>b</code>, <code>#</code>, <code>bb</code> ou <code>x</code>. Também estão disponíveis <code>\sh</code>, <code>\fl</code>, <code>\dss</code> e <code>\dfs</code>. O comando <code>\songspace</code> acrescenta espaço entre elementos.</p>
+        <h3>Adicionar alterações ao acorde</h3>
+        <p>Use <code>\ext{superior}{inferior}</code> dentro de <code>\chord{...}</code> para empilhar duas alterações ao lado do acorde. O primeiro valor aparece acima do segundo:</p>
         <pre><code>\verse[A]
 \chord{C\ext{#5}{b9}}Uma linha
 \endverse</code></pre>
-        <p>Neste exemplo, <code>#5</code> aparece acima de <code>b9</code>, ao lado de C. Troque os valores pelas alterações desejadas. A mesma sintaxe pode ser usada no nome de um diagrama.</p>
+        <p>Nesse exemplo, <code>#5</code> aparece acima de <code>b9</code>, ao lado de C. Troque os valores pelas alterações desejadas. A mesma sintaxe pode ser usada no nome de um diagrama.</p>
       </section>
 
-      <section id="textos">
-        <h2>Textos adicionais</h2>
-        <p>Use <strong>Anotações e layout &gt; Observação</strong> ou escreva <code>\observation{texto}</code>. Em uma linha própria dentro da seção, a observação aparece no cabeçalho; ao fim de uma linha de letra, aparece junto das cifras.</p>
-        <p>Dentro da observação, <code>\textbox{texto}</code> destaca uma palavra em caixa e <code>\dynamics{mf}</code> mostra uma indicação de dinâmica.</p>
+      <section id="textos" aria-labelledby="textos-titulo">
+        <h2 id="textos-titulo">Textos e anotações</h2>
+        <p>Para adicionar uma observação, use <strong>Anotações e layout &gt; Observação</strong> ou escreva <code>\observation{texto}</code>. A posição do comando determina onde ela aparece:</p>
+        <ul>
+          <li>Em uma linha própria dentro de uma seção, a observação aparece no cabeçalho.</li>
+          <li>No fim de uma linha da letra, aparece junto das cifras dessa linha.</li>
+        </ul>
+        <p>Dentro de uma observação, <code>\textbox{texto}</code> destaca uma palavra em uma caixa e <code>\dynamics{mf}</code> insere uma indicação de dinâmica.</p>
         <pre><code>\verse[A]
 \observation{Suave \dynamics{p}}
 \chord{C}Uma linha \observation{Segue para \textbox{REFRÃO}}
 \endverse</code></pre>
       </section>
 
-      <section id="compasso">
-        <h2>Barras, andamento e compasso</h2>
-        <p>O menu <strong>Barras de compasso</strong> oferece barra simples (<code>\singlebar</code>), tracejada (<code>\dashedbar</code>), dupla (<code>\doublebar</code>), final (<code>\finalbar</code>) e especial (<code>\specialbar</code>). A especial reserva espaço para alinhar a continuação com a fórmula de compasso.</p>
-        <p>Dentro de uma seção, use <code>\meter{4}{4}</code> para exibir 4/4 e <code>\bpm{4}{60}</code> para indicar 60 batidas de semínima por minuto. O primeiro valor do andamento indica a figura: 1, 2, 4, 8, 16, 32 ou 64. Acrescente <code>p</code> para uma figura pontuada, por exemplo <code>4p</code>. O andamento também pode ser incluído em <code>\observation{...}</code> usando <code>\bpm{4}{60}</code>.</p>
+      <section id="compasso" aria-labelledby="compasso-titulo">
+        <h2 id="compasso-titulo">Ritmo e compasso</h2>
+        <h3>Barras de compasso</h3>
+        <p>O menu <strong>Barras de compasso</strong> oferece barra simples (<code>\singlebar</code>), tracejada (<code>\dashedbar</code>), dupla (<code>\doublebar</code>), final (<code>\finalbar</code>) e especial (<code>\specialbar</code>). A barra especial reserva espaço para alinhar a continuação com a fórmula de compasso.</p>
+        <h3>Fórmula de compasso e andamento</h3>
+        <p>Dentro de uma seção, use <code>\meter{4}{4}</code> para exibir 4/4. Para indicar 60 batidas de semínima por minuto, use <code>\bpm{4}{60}</code>. O primeiro valor do andamento indica a figura: 1, 2, 4, 8, 16, 32 ou 64. Acrescente <code>p</code> para indicar uma figura pontuada, como em <code>4p</code>. O andamento também pode ser incluído em uma observação.</p>
         <pre><code>\extra[INTRODUÇÃO]
 \observation{\bpm{4}{60}}
 \meter{4}{4} \chord{C} \singlebar \chord{G} \doublebar
@@ -153,60 +391,60 @@
 \endextra</code></pre>
       </section>
 
-      <section id="transposicao">
-        <h2>Transposição</h2>
-        <p>Em <strong>Andamento e compasso &gt; Transposição</strong>, insira <code>\transpose{0}</code> em uma linha própria. Troque <code>0</code> por um número positivo para subir ou negativo para descer. Por exemplo, com <code>\transpose{2}</code>, um C posterior aparece como D. O código original dos acordes não é alterado.</p>
-        <p>Comandos de transposição sucessivos são somados. As opções de bemóis e sustenidos acrescentam <code>\preferflats</code> ou <code>\prefersharps</code>; uma nova transposição volta à escolha automática dos acidentes. Os diagramas não são transpostos e devem ser ajustados separadamente.</p>
+      <section id="transposicao" aria-labelledby="transposicao-titulo">
+        <h2 id="transposicao-titulo">Transposição</h2>
+        <p>Abra <strong>Andamento e compasso &gt; Transposição</strong> e escolha uma opção. O comando <code>\transpose{0}</code> é inserido em uma linha própria. Troque <code>0</code> pelo número de semitons: um valor positivo sobe o tom e um negativo desce. Por exemplo, com <code>\transpose{2}</code>, um C posterior é exibido como D. O texto original dos acordes não é alterado.</p>
+        <p>Transposições sucessivas são somadas. As opções <strong>Bemóis</strong> e <strong>Sustenidos</strong> acrescentam, respectivamente, <code>\preferflats</code> e <code>\prefersharps</code>. Uma nova transposição volta à escolha automática dos acidentes. Os diagramas não acompanham a transposição; ajuste-os separadamente.</p>
       </section>
 
-      <section id="diagramas">
-        <h2>Diagramas e dicionário</h2>
+      <section id="diagramas" aria-labelledby="diagramas-titulo">
+        <h2 id="diagramas-titulo">Diagramas e dicionário de acordes</h2>
         <ol>
-          <li>Em <strong>Acordes e diagramas &gt; Dicionário de acordes</strong>, insira o ambiente do dicionário e, se desejar, dê um nome entre colchetes. A opção <strong>Cifra dinâmica</strong> também cria o ambiente automaticamente quando ele ainda não existe.</li>
-          <li>Posicione o cursor entre <code>\dictionary</code> e <code>\enddictionary</code>, em uma linha própria. Escolha <strong>Acordes e diagramas &gt; Diagrama</strong>.</li>
-          <li>Informe o nome do acorde, marque as casas e alterne as cordas entre soltas e abafadas. Arraste entre cordas na mesma casa para criar uma pestana.</li>
-          <li>Confira as notas calculadas e edite-as se necessário. A opção <strong>Capo</strong> acrescenta um rótulo à primeira casa, sem alterar as posições.</li>
+          <li>Em <strong>Acordes e diagramas &gt; Dicionário de acordes</strong>, insira o dicionário. Se quiser, dê um nome a ele entre colchetes. A opção <strong>Cifra dinâmica</strong> também cria o dicionário quando ainda não existe.</li>
+          <li>Posicione o cursor em uma linha própria entre <code>\dictionary</code> e <code>\enddictionary</code>. Escolha <strong>Acordes e diagramas &gt; Diagrama</strong>.</li>
+          <li>Informe o nome do acorde, marque as casas e indique quais cordas ficam soltas ou abafadas. Arraste entre cordas na mesma casa para criar uma pestana.</li>
+          <li>Confira as notas calculadas e edite-as, se necessário. A opção <strong>Capo</strong> acrescenta um rótulo à primeira casa sem alterar as posições.</li>
         </ol>
-        <p>Para inserir a cifra no ponto selecionado e salvar o diagrama no dicionário em uma única etapa, use <strong>Acordes e diagramas &gt; Cifra dinâmica</strong>. O diagrama é acrescentado ao dicionário existente ou a um novo no fim do documento.</p>
+        <p>Para inserir a cifra no cursor e salvar o diagrama no dicionário em uma única etapa, use <strong>Acordes e diagramas &gt; Cifra dinâmica</strong>. O diagrama é acrescentado ao dicionário existente ou a um novo dicionário no fim do documento.</p>
         <pre><code>\dictionary[ACORDES]
 \chorddiagram[frets={-1,3,2,0,1,0},notes={X,C,E,G,C,E}]{C}
 \enddictionary</code></pre>
-        <p>Os seis valores vão da corda mais grave à mais aguda. Em <code>frets</code>, valores negativos indicam corda abafada, zero indica corda solta e positivos indicam casas. Para pestanas, use <code>barrefret</code>, <code>barrestartstring</code> e, se necessário, <code>barreendstring</code>. A ferramenta de diagrama gera essas opções ao inserir o desenho.</p>
+        <p>Os seis valores vão da corda mais grave à mais aguda. Em <code>frets</code>, valores negativos indicam cordas abafadas, zero indica corda solta e valores positivos indicam casas. Para representar pestanas, use <code>barrefret</code>, <code>barrestartstring</code> e, se necessário, <code>barreendstring</code>. A ferramenta de diagrama gera essas opções ao inserir o desenho.</p>
       </section>
 
-      <section id="imagens">
-        <h2>Imagens</h2>
+      <section id="imagens" aria-labelledby="imagens-titulo">
+        <h2 id="imagens-titulo">Imagens</h2>
         <ol>
           <li>Posicione o cursor fora de versos, refrões, seções extras e dicionários. Clique em <strong>Inserir ou editar imagem</strong>.</li>
           <li>Selecione ou arraste uma imagem PNG, JPEG ou GIF. Ajuste o título, o corte e a escala e confirme.</li>
-          <li>Para alterar uma imagem, posicione o cursor no ambiente <code>\image</code> correspondente e abra a ferramenta novamente. Para removê-la, apague o ambiente no editor.</li>
+          <li>Para editar uma imagem, posicione o cursor no ambiente <code>\image</code> correspondente e abra a ferramenta novamente. Para removê-la, apague o ambiente no editor.</li>
         </ol>
-        <p>O conteúdo da imagem que ultrapassar a página será cortado na visualização e no PDF. As imagens ficam armazenadas no navegador durante a edição. Copiar apenas o texto não as transfere: salve o TXT e importe-o no outro navegador. Limpar os dados do navegador pode apagar as imagens locais.</p>
+        <p>Se a imagem ultrapassar os limites da página, a parte excedente será cortada na visualização e no PDF. As imagens ficam armazenadas no navegador durante a edição. Copiar apenas o texto não as transfere: salve o TXT e importe esse arquivo no outro navegador. Limpar os dados do navegador pode apagar as imagens locais.</p>
       </section>
 
-      <section id="visualizacao">
-        <h2>Visualização e ferramentas</h2>
+      <section id="visualizacao" aria-labelledby="visualizacao-titulo">
+        <h2 id="visualizacao-titulo">Visualização e ferramentas</h2>
         <ul>
-          <li><strong>Layout da área de trabalho:</strong> mostra editor e folha, apenas editor ou apenas a folha.</li>
-          <li><strong>Zoom:</strong> use os botões, digite um percentual entre 50% e 200% ou ajuste à largura ou à altura. O zoom não altera o PDF impresso.</li>
-          <li><strong>Acordes na barra inferior:</strong> lista os acordes na ordem em que aparecem na música, sem repetições; selecione um para inseri-lo no cursor.</li>
-          <li><strong>Estado do arquivo:</strong> indica se o texto atual corresponde à última versão salva.</li>
+          <li><strong>Layout da área de trabalho:</strong> mostra editor e visualização, somente o editor ou somente o PDF.</li>
+          <li><strong>Zoom:</strong> use os botões, digite um percentual entre 50% e 200% ou escolha ajustar à largura ou à altura. O zoom não altera o PDF impresso.</li>
+          <li><strong>Acordes na barra inferior:</strong> lista os acordes da música sem repetições. Selecione um para inseri-lo na posição do cursor.</li>
+          <li><strong>Estado do arquivo:</strong> indica se o conteúdo atual corresponde à última versão salva.</li>
         </ul>
-        <p>A paginação é automática; também é possível inserir <code>\newpage</code> fora de seções e dicionários. Fermatas, ligaduras e notação rítmica são suportadas.</p>
+        <p>A paginação é automática. Se precisar iniciar uma nova página em um ponto específico, use <code>\newpage</code> fora de seções e dicionários. O editor também oferece fermatas, ligaduras e notação rítmica.</p>
       </section>
 
-      <section id="duvidas">
-        <h2>Dúvidas frequentes</h2>
+      <section id="duvidas" aria-labelledby="duvidas-titulo">
+        <h2 id="duvidas-titulo">Dúvidas frequentes</h2>
         <h3>Por que meu texto não aparece como cifra?</h3>
-        <p>Confira se está dentro de uma seção, como <code>\verse[]</code> e <code>\endverse</code>, e se cada comando tem suas chaves fechadas. Use os menus para inserir a estrutura e depois preencha os campos.</p>
+        <p>Confira se o texto está dentro de uma seção, como <code>\verse[]</code> e <code>\endverse</code>, e se todos os comandos estão completos e com as chaves fechadas. Use os menus para inserir a estrutura e depois preencha os valores.</p>
         <h3>Como colocar um acorde sobre outra sílaba?</h3>
-        <p>Mova <code>\chord{...}</code> no editor para imediatamente antes da sílaba desejada. Consulte <a href="#secoes">Seções e cifras</a> para exemplos.</p>
+        <p>Mova <code>\chord{...}</code> para imediatamente antes da sílaba desejada. Veja <a href="#secoes">Seções e cifras</a> para exemplos.</p>
         <h3>Por que o diagrama não acompanha a transposição?</h3>
-        <p>A transposição altera a exibição das cifras posteriores, mas não os diagramas. Ajuste os diagramas separadamente.</p>
-        <h3>Como levar a música para outro computador?</h3>
-        <p>Salve o TXT, transfira o arquivo completo e use <strong>Arquivo &gt; Importar</strong> no outro computador. Não copie apenas o texto se a música tiver imagens.</p>
-        <h3>Onde estão as configurações no editor?</h3>
-        <p>O bloco de configurações fica oculto no editor. Para alterá-las, use o diálogo <strong>Configurações</strong> no menu <strong>Arquivo</strong>.</p>
+        <p>A transposição altera a exibição das cifras que vêm depois do comando, mas não altera os diagramas. Ajuste-os separadamente.</p>
+        <h3>Como levar uma música para outro computador?</h3>
+        <p>Salve o TXT, transfira o arquivo e use <strong>Arquivo &gt; Importar</strong> no outro computador. Se a música tiver imagens, importe o arquivo completo; copiar apenas o texto não as transfere.</p>
+        <h3>Onde encontro as configurações?</h3>
+        <p>O bloco de configurações fica oculto no editor. Para alterá-las, abra o menu <strong>Arquivo</strong> e escolha <strong>Configurações</strong>.</p>
       </section>
     </main>
   </div>

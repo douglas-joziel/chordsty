@@ -1,4 +1,4 @@
-# chordsty
+# Chordsty
 
 ![HTML](https://img.shields.io/badge/HTML-E34F26?style=for-the-badge&logo=html5&logoColor=white)&nbsp;&nbsp;
 ![CSS](https://img.shields.io/badge/CSS-1572B6?style=for-the-badge&logo=css3&logoColor=white)&nbsp;&nbsp;
@@ -12,12 +12,15 @@ Aplicação web para criar e editar cifras com letras, acordes, diagramas e nota
 
 ## Contexto
 
-O chordsty ajuda músicos a organizar letras, acordes e informações musicais em uma cifra clara, pronta para compartilhar ou imprimir.
+O **Chordsty** ajuda músicos a organizar letras, acordes e informações musicais em uma cifra clara, pronta para compartilhar ou imprimir.
 
 As ideias de notação de acordes usadas no projeto têm como referência os conceitos apresentados nestas obras:
 
 - [Dicionário de Acordes Cifrados](https://www.musimed.com.br/livros/harmonia/dicionario-de-acordes-cifrados-67067-p55298?srsltid=AY6E9624B9bAkI5HhgUxpCsprD0mMD1b84Fi8Xd1ZJnRTpYftVQqs59w), de Almir Chediak.
 - [Standardized Chord Symbol Notation](https://www.popschoolmaastricht.nl/pdf/RoemerBrandt-StandardizedChordSymbolNotation.pdf), de Carl Brandt e Clinton Roemer.
+
+Para encontrar orientações sobre os recursos e o uso do **Chordsty**, consulte a [ajuda online](https://douglas-joziel.github.io/chordsty/ajuda.html).
+
 
 ## Funcionamento
 
