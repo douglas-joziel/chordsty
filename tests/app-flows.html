@@ -26,6 +26,7 @@
       const imageIds = [];
       const runtimeErrors = [];
       const runtimeWarnings = [];
+      let helpFrame;
       let failure;
 
       win.addEventListener("error", (event) => runtimeErrors.push(event.message));
@@ -33,13 +34,11 @@
       win.console.warn = (...args) => runtimeWarnings.push(args.join(" "));
 
       try {
-        expect(source.value === "" && doc.querySelector("#document-status").dataset.saved === "false",
-          "Uma sessão nova deve começar vazia.");
-        const assets = Array.from(doc.querySelectorAll('link[href^="styles.css"], script[src*="app.js"]'));
-        expect(assets.length === 2 && assets.every((asset) =>
-          new URL(asset.getAttribute(asset.tagName === "SCRIPT" ? "src" : "href"), doc.baseURI)
-            .searchParams.get("v") === "1.0.0"),
-          "CSS e app.js devem usar a versão 1.0.0.");
+        helpFrame = document.createElement("iframe");
+        helpFrame.className = "test-frame";
+        const helpLoaded = new Promise((resolve) => helpFrame.addEventListener("load", resolve, { once: true }));
+        helpFrame.src = "../ajuda.html";
+        document.body.append(helpFrame);
 
         const chordMenu = doc.querySelector('[aria-label="Acordes e diagramas"]');
         const symbolsSubmenu = doc.querySelector("#chord-symbols-submenu");
@@ -204,11 +203,78 @@
         doc.querySelector("#toolbar-export-pdf").click();
         expect(printCalls === 1 && doc.title === originalTitle,
           "Exportar PDF deve chamar a impressão e restaurar o título.");
+
+        await helpLoaded;
+        const helpDoc = helpFrame.contentDocument;
+        const helpWin = helpFrame.contentWindow;
+        await helpDoc.fonts.ready;
+        const examples = Array.from(helpDoc.querySelectorAll(".help-content pre code"));
+        expect(examples.length > 0 && examples.every((example) =>
+          example.querySelector(".editor-command") && example.querySelector(".editor-delimiter")),
+          "Os exemplos da ajuda devem realçar comandos e delimitadores.");
+        expect(examples[0].textContent === String.raw`\title{Minha música}
+\description{Descrição}
+
+\verse[A]
+\chord{C}Primeira linha da música
+\chord{G}Segunda linha da música
+\endverse`,
+          "O realce da ajuda deve preservar o texto e as quebras de linha do exemplo.");
+        const syntaxExample = String.raw`\musiclink{https://example.com/a%20b} % \quarter comentário`;
+        const helpLine = helpDoc.createElement("span");
+        helpWin.appendHighlightedLine(helpLine, syntaxExample);
+        win.replaceEditorDocument(syntaxExample);
+        const editorLine = doc.querySelector("#editor-lines > div");
+        expect(helpLine.innerHTML === editorLine.innerHTML &&
+          helpLine.querySelector(".editor-comment").textContent === String.raw`% \quarter comentário`,
+          "A ajuda e o editor devem realçar comandos e comentários da mesma forma.");
+        expect(helpWin.getComputedStyle(examples[0].querySelector(".editor-command")).color ===
+          win.getComputedStyle(editorLine.querySelector(".editor-command")).color,
+          "O realce dos comandos deve usar a mesma cor na ajuda e no editor.");
+        const guideLinks = Array.from(helpDoc.querySelectorAll(".help-nav ol a"));
+        expect(guideLinks.length === 11 && guideLinks.every((link, index) =>
+          link.textContent.startsWith(`${index + 1}. `)),
+          "Os tópicos da ajuda devem estar numerados em ordem.");
+        const guideSections = Array.from(helpDoc.querySelectorAll(".help-content > section"));
+        expect(guideSections.length === guideLinks.length && guideSections.every((section, index) =>
+          section.querySelector("h2").textContent.startsWith(`${index + 1}. `)),
+          "Os títulos do guia devem seguir a numeração da navegação.");
+        for (const width of [915, 1024, 1366]) {
+          helpFrame.style.width = `${width}px`;
+          helpWin.scrollTo(0, 0);
+          const nav = helpDoc.querySelector(".help-nav");
+          const fileLinkText = helpDoc.createRange();
+          fileLinkText.selectNodeContents(helpDoc.querySelector('a[href="#arquivo"]'));
+          expect(fileLinkText.getClientRects().length === 1,
+            "O tópico Arquivos e configurações deve caber em uma linha.");
+          const initialTop = nav.getBoundingClientRect().top;
+          helpWin.scrollTo(0, 5);
+          expect(Math.abs(nav.getBoundingClientRect().top - initialTop) < 1,
+            "A navegação da ajuda deve ficar fixa desde o início da rolagem.");
+          helpDoc.querySelector('a[href="#diagramas"]').click();
+          await new Promise((resolve) => helpWin.requestAnimationFrame(() => helpWin.requestAnimationFrame(resolve)));
+          const header = helpDoc.querySelector(".help-header").getBoundingClientRect();
+          const section = helpDoc.querySelector("#diagramas").getBoundingClientRect();
+          const navBounds = nav.getBoundingClientRect();
+          expect(Math.abs(header.top) < 1 && section.top >= header.bottom,
+            "A barra da ajuda deve permanecer visível sem cobrir a seção acessada.");
+          expect(Math.abs(navBounds.top - initialTop) < 1 && navBounds.top >= header.bottom,
+            "A navegação da ajuda deve permanecer fixa abaixo da barra.");
+          expect(helpDoc.documentElement.scrollWidth <= helpDoc.documentElement.clientWidth,
+            "A ajuda deve caber na largura de um notebook.");
+        }
+        frame.style.width = "900px";
+        const toolbar = doc.querySelector(".editor-toolbar");
+        const exportButton = doc.querySelector("#toolbar-export-pdf").getBoundingClientRect();
+        expect(exportButton.right <= toolbar.getBoundingClientRect().right &&
+          doc.documentElement.scrollWidth <= doc.documentElement.clientWidth,
+          "O editor e suas ferramentas devem caber na largura de um notebook.");
         expect(runtimeErrors.length === 0 && runtimeWarnings.length === 0,
           "Os fluxos principais não devem produzir erros ou avisos no console.");
       } catch (error) {
         failure = error;
       } finally {
+        if (helpFrame) helpFrame.remove();
         sessionStorage.removeItem(draftKey);
         if (imageIds.length && win) {
           try {

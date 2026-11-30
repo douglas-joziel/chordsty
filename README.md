@@ -6,6 +6,8 @@
 
 Aplicação web para criar e editar cifras com letras, acordes, diagramas e notação rítmica, pronta para impressão e exportação em PDF.
 
+Desenvolvida para notebooks e computadores, com largura útil mínima de 900 pixels CSS na página.
+
 🔗 **Acesse a aplicação:** [douglas-joziel.github.io/chordsty](https://douglas-joziel.github.io/chordsty)
 
 ![Screenshot da aplicação](assets/images/screenshot.png)

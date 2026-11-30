@@ -1688,14 +1688,6 @@ body.editor-app {
   gap: 12px;
 }
 
-@media (max-width: 400px) {
-  #diagram-dialog {
-    width: calc(100% - 8px);
-    max-width: calc(100% - 8px);
-    padding: 12px;
-  }
-}
-
 .diagram-name-field,
 .diagram-instrument-field {
   display: grid;
@@ -2939,15 +2931,8 @@ body.editor-app {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
   font-size: calc(10pt * var(--font-scale, 1));
   line-height: 1.2;
-}
-
-.paper-page-footer-credit {
-  font-family: var(--score-font, "Source Serif 4", serif);
-  font-style: italic;
-  font-size: calc(8pt * var(--font-scale, 1));
 }
 
 .paper-page-footer-brand {

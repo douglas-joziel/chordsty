@@ -136,12 +136,11 @@
         expect(pages.length === 2 && pages.every((page) => page.querySelector(".paper-page-footer")),
           "O rodapé deve aparecer em cada página.");
         const footer = pages[0].querySelector(".paper-page-footer");
-        expect(footer.querySelector(".paper-page-footer-credit").textContent === "Feito com" &&
+        expect(footer.textContent === "c.chordsty" &&
           footer.querySelector(".paper-page-footer-mark").textContent === "c." &&
           footer.querySelector(".paper-page-footer-name").textContent === "chordsty" &&
-          footer.querySelector(".paper-page-footer-brand").href === "https://douglas-joziel.github.io/chordsty/" &&
-          win.getComputedStyle(footer.querySelector(".paper-page-footer-credit")).fontSize === "10.6667px",
-          "O crédito deve usar 8 pt e a marca deve continuar clicável, mantendo o restante em 10 pt.");
+          footer.querySelector(".paper-page-footer-brand").href === "https://douglas-joziel.github.io/chordsty/",
+          "O rodapé deve conter somente a marca clicável do chordsty.");
 
         footerSettingsButton.click();
         footerToggle.checked = false;

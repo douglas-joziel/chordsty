@@ -1604,27 +1604,6 @@ function splitChords(value) {
   return chords.length ? chords : [value];
 }
 
-function analyzeComment(line) {
-  const escapes = [];
-  for (let index = 0; index < line.length; index++) {
-    if (line[index] === "\\") {
-      const link = line.slice(index).match(/^\\musiclink[ \t]*\{/);
-      if (link) {
-        const end = line.indexOf("}", index + link[0].length);
-        index = end < 0 ? line.length : end;
-      } else if (line[index + 1] === "%") {
-        escapes.push(index);
-        index++;
-      } else if (line[index + 1] === "\\") {
-        index++;
-      }
-    } else if (line[index] === "%") {
-      return { index, escapes };
-    }
-  }
-  return { index: -1, escapes };
-}
-
 function maskComments(text) {
   return text.split("\n").map((line) => {
     const comment = analyzeComment(line);
@@ -1640,37 +1619,6 @@ function unescapePercents(line) {
     line = line.slice(0, offset) + line.slice(offset + 1);
   }
   return line;
-}
-
-function appendSyntaxHighlight(container, text) {
-  let plainStart = 0;
-  const appendToken = (start, end, className) => {
-    if (plainStart < start) container.append(document.createTextNode(text.slice(plainStart, start)));
-    const token = document.createElement("span");
-    token.className = className;
-    token.textContent = text.slice(start, end);
-    container.append(token);
-    plainStart = end;
-  };
-
-  for (let index = 0; index < text.length;) {
-    if (text[index] === "\\") {
-      if (text[index + 1] === "\\") {
-        index += 2;
-        continue;
-      }
-      const command = text.slice(index).match(/^\\[a-zA-Z]+/);
-      if (command) {
-        appendToken(index, index + command[0].length, "editor-command");
-        index += command[0].length;
-        continue;
-      }
-    } else if ("[]{}".includes(text[index])) {
-      appendToken(index, index + 1, "editor-delimiter");
-    }
-    index++;
-  }
-  if (plainStart < text.length) container.append(document.createTextNode(text.slice(plainStart)));
 }
 
 function getChordsInOrder(text) {
@@ -2617,10 +2565,7 @@ function paginate(content, title, metadata, showTitle, showPageNumber, showFoote
     if (showFooter) {
       const footer = document.createElement("footer");
       footer.className = "paper-page-footer";
-      footer.setAttribute("aria-label", "Feito com chordsty");
-      const credit = document.createElement("span");
-      credit.className = "paper-page-footer-credit";
-      credit.textContent = "Feito com";
+      footer.setAttribute("aria-label", "Rodapé chordsty");
       const brand = document.createElement("a");
       brand.className = "paper-page-footer-brand";
       brand.href = "https://douglas-joziel.github.io/chordsty/";
@@ -2637,7 +2582,7 @@ function paginate(content, title, metadata, showTitle, showPageNumber, showFoote
       brandName.className = "paper-page-footer-name";
       brandName.textContent = "chordsty";
       brand.append(mark, brandName);
-      footer.append(credit, brand);
+      footer.append(brand);
       currentPage.append(footer);
     }
   });
@@ -2962,17 +2907,8 @@ function update() {
   lines.forEach((text, index) => {
     const line = document.createElement("div");
     line.dataset.line = String(index + 1);
-    const comment = analyzeComment(text);
-    if (comment.index < 0) {
-      if (text) appendSyntaxHighlight(line, text);
-      else line.textContent = "\u200b";
-    } else {
-      appendSyntaxHighlight(line, text.slice(0, comment.index));
-      const commentText = document.createElement("span");
-      commentText.className = "editor-comment";
-      commentText.textContent = text.slice(comment.index);
-      line.append(commentText);
-    }
+    if (text) appendHighlightedLine(line, text);
+    else line.textContent = "\u200b";
     fragment.append(line);
   });
   editorLines.replaceChildren(fragment);
