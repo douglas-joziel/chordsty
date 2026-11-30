@@ -2054,6 +2054,11 @@ body.editor-app {
   flex: 1 1 0;
 }
 
+.settings-font-dropdown-primary {
+  margin-left: auto;
+  max-width: calc(100% - 34px);
+}
+
 .score-settings select.settings-font-native {
   position: absolute;
   width: 1px;
