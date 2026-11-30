@@ -37,7 +37,7 @@
         helpFrame = document.createElement("iframe");
         helpFrame.className = "test-frame";
         const helpLoaded = new Promise((resolve) => helpFrame.addEventListener("load", resolve, { once: true }));
-        helpFrame.src = "../ajuda.html";
+        helpFrame.src = "../help.html";
         document.body.append(helpFrame);
 
         const chordMenu = doc.querySelector('[aria-label="Acordes e diagramas"]');
