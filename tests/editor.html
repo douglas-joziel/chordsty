@@ -118,6 +118,108 @@
           win.getComputedStyle(doc.querySelector(".diagram-card strong")).fontFamily.includes("Kalam"),
           "Cifras e nomes de diagramas devem usar Kalam por padrão.");
 
+        setText(String.raw`\verse[A]
+Primeira linha
+\chord{C}Segunda linha
+Terceira linha \singlebar
+Quarta linha \specialbar
+Quinta linha
+\endverse`);
+        const score = doc.querySelector(".paper");
+        for (const scale of [0.8, 1, 1.4]) {
+          score.style.setProperty("--font-scale", scale);
+          const lines = Array.from(doc.querySelectorAll(".song-line"));
+          const tops = lines.map((line) => line.getBoundingClientRect().top);
+          const spacing = tops[1] - tops[0];
+          expect(tops.slice(2).every((top, index) => Math.abs(top - tops[index + 1] - spacing) < 0.1),
+            `Linhas com letra, acorde ou barra devem ter o mesmo espaçamento na escala ${scale}.`);
+        }
+        score.style.removeProperty("--font-scale");
+
+        setText(String.raw`\chorus[REFRÃO]
+\chord{G}Hoje longe, \chord{G7}muitas léguas \observation{\textbox{FIM}}
+\chord{C}Antes \observation{Segue para \textbox{REFRÃO}} depois
+Sem cifra \observation{\textbox{FIM}}${"   "}
+\chord{C}Com cifra \observation{Texto simples}
+Sem cifra \observation{Texto simples}
+\chord{C}Ritmo \quarter \observation{Texto simples \textbox{FIM}}
+\chord{G}Hoje longe \observation{Texto de teste para o \textbox{REFRÃO}}
+Sem cifra \observation{Outro teste \textbox{FIM}}
+\chord{G}Começo \observation{\textbox{FIM} texto depois}
+Sem cifra \observation{   \textbox{FIM}   }
+\endchorus`);
+        const context = doc.createElement("canvas").getContext("2d");
+        const textMetrics = (node, element) => {
+          const range = doc.createRange();
+          range.selectNodeContents(node);
+          const rect = range.getBoundingClientRect();
+          const style = win.getComputedStyle(element);
+          context.font = `${style.fontStyle} ${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+          const metrics = context.measureText(node.textContent);
+          const scale = rect.height / (metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent);
+          const baseline = rect.top + scale * metrics.fontBoundingBoxAscent;
+          return {
+            baseline,
+            center: baseline - scale * (metrics.actualBoundingBoxAscent - metrics.actualBoundingBoxDescent) / 2
+          };
+        };
+        const inkCenter = (node, element) => textMetrics(node, element).center;
+        for (const scale of [0.8, 1, 1.4]) {
+          score.style.setProperty("--font-scale", scale);
+          const lines = Array.from(doc.querySelectorAll(".song-line"));
+          const center = (rect) => (rect.top + rect.bottom) / 2;
+          for (const line of [lines[0], lines[2], lines[7], lines[8], lines[9]]) {
+            const content = line.querySelector(".observation-box");
+            const style = win.getComputedStyle(content);
+            expect(style.paddingTop === style.paddingBottom,
+              "A caixa deve ter espaçamento vertical simétrico.");
+            if (content.textContent === "FIM") {
+              expect(Math.abs(inkCenter(content.firstChild, content) - center(content.getBoundingClientRect())) < 1.5,
+                `O texto da caixa deve estar centralizado na escala ${scale}.`);
+            }
+          }
+          const boxOffset = (line) => {
+            const box = line.querySelector(".observation-box");
+            return textMetrics(box.firstChild, box).baseline -
+              line.querySelector(".lyric").getBoundingClientRect().top;
+          };
+          for (const [isolated, mixed] of [[lines[0], lines[8]], [lines[2], lines[7]], [lines[2], lines[9]]]) {
+            expect(Math.abs(boxOffset(isolated) - boxOffset(mixed)) < 1,
+              `As caixas devem ter a mesma referência vertical com ou sem texto na escala ${scale}.`);
+          }
+          for (const line of [lines[3], lines[5], lines[6]]) {
+            const chord = line.querySelector(".chord-name span");
+            const observation = line.querySelector(".line-observation");
+            expect(Math.abs(inkCenter(chord.firstChild, chord) -
+              inkCenter(observation.firstChild, observation)) < 2,
+              `O texto da observação deve estar visualmente centrado na cifra na escala ${scale}.`);
+          }
+          const withChord = lines[3].querySelector(".line-observation");
+          const withoutChord = lines[4].querySelector(".line-observation");
+          const withChordOffset = inkCenter(withChord.firstChild, withChord) -
+            lines[3].querySelector(".lyric").getBoundingClientRect().top;
+          const withoutChordOffset = inkCenter(withoutChord.firstChild, withoutChord) -
+            lines[4].querySelector(".lyric").getBoundingClientRect().top;
+          expect(Math.abs(withChordOffset - withoutChordOffset) < 1,
+            `O texto sem cifra deve manter a mesma referência vertical na escala ${scale}.`);
+          for (const line of [lines[5], lines[6], lines[7], lines[8]]) {
+            const observation = line.querySelector(".line-observation");
+            const box = observation.querySelector(".observation-box");
+            const text = Array.from(observation.childNodes).find((node) =>
+              node.nodeType === win.Node.TEXT_NODE && node.textContent.trim());
+            expect(Math.abs(textMetrics(text, observation).baseline - textMetrics(box.firstChild, box).baseline) < 1,
+              `O texto da caixa deve compartilhar a base da observação na escala ${scale}.`);
+            const style = win.getComputedStyle(box);
+            expect(style.paddingTop === style.paddingBottom,
+              "A caixa deve manter seu espaçamento vertical simétrico.");
+          }
+          const middleBox = lines[1].querySelector(".observation-box").getBoundingClientRect();
+          const middleChord = lines[1].querySelector(".chord").getBoundingClientRect();
+          expect(Math.abs(middleBox.bottom - middleChord.bottom) < 1,
+            `A caixa no meio da linha deve manter seu posicionamento na escala ${scale}.`);
+        }
+        score.style.removeProperty("--font-scale");
+
         const footerSettingsButton = doc.querySelector("#settings-button");
         footerSettingsButton.click();
         const footerToggle = doc.querySelector("#settings-show-footer");

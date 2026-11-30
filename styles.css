@@ -3100,12 +3100,35 @@ body.editor-app {
   transform: translateY(calc(3px * var(--font-scale, 1)));
 }
 
+.song-line:has(.chord) .line-observation > .observation-box {
+  transform: translateY(calc(-3px * var(--font-scale, 1)));
+}
+
 .song-line:not(:has(.chord)) .chord-group:has(> .line-observation) {
   flex-direction: column-reverse;
 }
 
 .song-line:not(:has(.chord)) .line-observation {
   transform: translateY(calc(2px * var(--font-scale, 1)));
+}
+
+.song-line .line-end-observation {
+  display: grid;
+  grid-template-rows: calc(17px * var(--font-scale, 1)) auto;
+}
+
+/* Center the visible text in the chord row. */
+.song-line .line-end-observation > .line-observation {
+  align-self: center;
+  min-height: 0;
+  line-height: normal;
+  transform: translateY(-.25em);
+}
+
+.song-line .line-end-observation > .line-observation > .observation-box,
+.song-line:has(.chord) .line-end-observation > .line-observation > .observation-box {
+  padding: .2em .6em;
+  transform: none;
 }
 
 .observation-tempo {
@@ -3425,7 +3448,7 @@ body.editor-app {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  min-height: calc(30px * var(--font-scale, 1));
+  min-height: max(37px, calc(17px * var(--font-scale, 1) + 1.2em));
   margin: 0;
   font-size: calc(12pt * var(--font-scale, 1));
   line-height: 1.2;
@@ -3445,11 +3468,11 @@ body.editor-app {
   padding-top: .2em;
 }
 
-.song-line:has(.fermata-tie, .rhythm-tie .fermata-note) .chord-lyric-group {
+.song-line:has(.fermata-tie, .rhythm-tie .fermata-note) :is(.chord-lyric-group, .line-end-observation) {
   row-gap: .35em;
 }
 
-.song-line:has(.rhythm-symbol:not(.tempo-figure)):not(:has(.fermata-tie, .rhythm-tie .fermata-note)) .chord-lyric-group {
+.song-line:has(.rhythm-symbol:not(.tempo-figure)):not(:has(.fermata-tie, .rhythm-tie .fermata-note)) :is(.chord-lyric-group, .line-end-observation) {
   row-gap: .13em;
 }
 
@@ -3461,7 +3484,7 @@ body.editor-app {
   padding-top: .6em;
 }
 
-.song-line:has(.fermata-text) .chord-lyric-group {
+.song-line:has(.fermata-text) :is(.chord-lyric-group, .line-end-observation) {
   row-gap: .6em;
 }
 

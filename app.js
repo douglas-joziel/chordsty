@@ -1874,6 +1874,9 @@ function renderLine(line, meter, transpose) {
     } else if (match[5] !== undefined) {
       const group = document.createElement("span");
       group.className = "chord-group";
+      if (!line.slice(match.index + match[0].length).trim()) {
+        group.classList.add("line-end-observation");
+      }
       const observation = createObservation(match[5]);
       observation.classList.add("line-observation");
       const spacer = document.createElement("span");
