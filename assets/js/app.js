@@ -1706,59 +1706,120 @@ function applyTranspose(state, semitones) {
 }
 
 const accidentalSymbols = { b: "b", "#": "#", x: "×", bb: "bb" };
+const svgAccidentalSymbols = { b: "♭", "#": "♯", x: "𝄪", bb: "𝄫" };
+const svgAccidentalInputSymbols = {
+  "♯♯": "x", "♭♭": "bb", "𝄪": "x", "𝄫": "bb", "♯": "#", "♭": "b"
+};
 const chordCommandSymbols = {
   "\\dim": "°", "\\maj": "Δ",
   "\\sh": "#", "\\fl": "b",
   "\\dss": "×", "\\dfs": "bb", "\\na": "♮"
 };
 const nativeAccidentals = { "♯": "#", "♭": "b", "𝄪": "×", "𝄫": "bb", "♯♯": "×", "♭♭": "bb" };
+const notationGlyphs = {
+  "♯": {
+    className: "sharp",
+    viewBox: "0 0 16 32",
+    path: "M4 1h1.4v30H4z M10 0h1.4v30H10z M1 10l14-4v4L1 14z M1 21l14-4v4L1 25z"
+  },
+  "𝄪": {
+    className: "double-sharp",
+    viewBox: "0 0 100 100",
+    path: "M0 0 C12 9 23 10 34 3 C29 18 35 26 50 42 C65 26 71 18 66 3 C77 10 88 9 100 0 C91 12 90 23 97 34 C82 29 74 35 58 50 C74 65 82 71 97 66 C90 77 91 88 100 100 C88 91 77 90 66 97 C71 82 65 74 50 58 C35 74 29 82 34 97 C23 90 12 91 0 100 C9 88 10 77 3 66 C18 71 26 65 42 50 C26 35 18 29 3 34 C10 23 9 12 0 0 Z"
+  },
+  "°": {
+    className: "diminished",
+    viewBox: "0 0 24 24",
+    path: "M12 1a11 11 0 1 0 0 22a11 11 0 1 0 0-22zm0 5a6 6 0 1 1 0 12a6 6 0 1 1 0-12z",
+    fillRule: "evenodd"
+  }
+};
 
 function formatNativeAccidentals(value) {
   return value.replace(/♯♯|♭♭|♯|♭|𝄪|𝄫/gu, (symbol) => nativeAccidentals[symbol]);
 }
 
-function formatChordText(value) {
-  return formatNativeAccidentals(value.replace(/\\(?:dim|maj|dss|dfs|sh|fl|na)(?![a-zA-Z])(?: (?=[a-zA-Z]))?/g,
-    (token) => chordCommandSymbols[token.trimEnd()])
+function formatChordText(value, useAccidentalSvgs = false) {
+  const normalized = useAccidentalSvgs
+    ? value.replace(/♯♯|♭♭|♯|♭|𝄪|𝄫/gu, (symbol) => svgAccidentalInputSymbols[symbol])
+    : value;
+  const commands = useAccidentalSvgs
+    ? { ...chordCommandSymbols, "\\sh": "#", "\\fl": "b", "\\dss": "x", "\\dfs": "bb" }
+    : chordCommandSymbols;
+  const symbols = useAccidentalSvgs ? svgAccidentalSymbols : accidentalSymbols;
+  const formatted = normalized.replace(/\\(?:dim|maj|dss|dfs|sh|fl|na)(?![a-zA-Z])(?: (?=[a-zA-Z]))?/g,
+    (token) => commands[token.trimEnd()])
     .replace(/(^|\/)([A-G])(bb|b|#|x)|(bb|b|#|x)(?=\d)/g,
     (_, prefix, note, noteAccidental, degreeAccidental) => noteAccidental
-      ? `${prefix}${note}${accidentalSymbols[noteAccidental]}`
-      : accidentalSymbols[degreeAccidental]));
+      ? `${prefix}${note}${symbols[noteAccidental]}`
+      : symbols[degreeAccidental]);
+  return useAccidentalSvgs ? formatted : formatNativeAccidentals(formatted);
 }
 
-function formatAlteration(value) {
+function formatAlteration(value, useAccidentalSvgs = false) {
+  if (useAccidentalSvgs) {
+    const normalized = value.replace(/♯♯|♭♭|♯|♭|𝄪|𝄫/gu,
+      (symbol) => svgAccidentalInputSymbols[symbol]);
+    const commands = { ...chordCommandSymbols, "\\sh": "#", "\\fl": "b", "\\dss": "𝄪", "\\dfs": "𝄫" };
+    return normalized.replace(/\\[a-zA-Z]+|bb|b|#|x/g,
+      (token) => commands[token] || svgAccidentalSymbols[token] || token);
+  }
   return formatNativeAccidentals(value.replace(/\\[a-zA-Z]+|bb|b|#|x/g,
     (token) => chordCommandSymbols[token] || accidentalSymbols[token] || token));
 }
 
-function createChordText(value) {
+function createChordText(value, useAccidentalSvgs = false) {
   const element = document.createElement("span");
-  element.textContent = value;
+  if (!useAccidentalSvgs) {
+    element.textContent = value;
+    return element;
+  }
+  value.split(/([♯𝄪°])/u).forEach((part) => {
+    const definition = notationGlyphs[part];
+    if (!definition) {
+      element.append(textNode(part));
+      return;
+    }
+    const symbol = document.createElement("span");
+    symbol.className = `chord-symbol ${definition.className}`;
+    const accessibleText = document.createElement("span");
+    accessibleText.className = "chord-symbol-text";
+    accessibleText.textContent = part;
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", definition.viewBox);
+    svg.setAttribute("aria-hidden", "true");
+    const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    path.setAttribute("d", definition.path);
+    if (definition.fillRule) path.setAttribute("fill-rule", definition.fillRule);
+    svg.append(path);
+    symbol.append(accessibleText, svg);
+    element.append(symbol);
+  });
   return element;
 }
 
-function createChordAlteration(upper, lower) {
+function createChordAlteration(upper, lower, useAccidentalSvgs = false) {
   const alteration = document.createElement("span");
   alteration.className = "chord-alteration";
   [upper, lower].forEach((figure) => {
     const row = document.createElement("span");
-    row.textContent = formatAlteration(figure);
+    row.append(createChordText(formatAlteration(figure, useAccidentalSvgs), useAccidentalSvgs));
     alteration.append(row);
   });
   return alteration;
 }
 
-function createChordName(value) {
+function createChordName(value, useAccidentalSvgs = false) {
   const name = document.createElement("span");
   name.className = "chord-name";
   const pattern = /\\ext\{([^{}]*)\}\{([^{}]*)\}/g;
   let cursor = 0;
   for (const match of value.matchAll(pattern)) {
-    name.append(createChordText(formatChordText(value.slice(cursor, match.index))));
-    name.append(createChordAlteration(match[1], match[2]));
+    name.append(createChordText(formatChordText(value.slice(cursor, match.index), useAccidentalSvgs), useAccidentalSvgs));
+    name.append(createChordAlteration(match[1], match[2], useAccidentalSvgs));
     cursor = match.index + match[0].length;
   }
-  name.append(createChordText(formatChordText(value.slice(cursor))));
+  name.append(createChordText(formatChordText(value.slice(cursor), useAccidentalSvgs), useAccidentalSvgs));
   return name;
 }
 
@@ -1804,7 +1865,7 @@ function createObservation(text) {
   return observation;
 }
 
-function renderLine(line, meter, transpose) {
+function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
   const paragraph = document.createElement("p");
   paragraph.className = "song-line";
   if (!line) {
@@ -1847,7 +1908,7 @@ function renderLine(line, meter, transpose) {
       tie.className = `rhythm-tie rhythm-tie-line${match[9] === "dottedtie" ? " is-dotted" : ""}`;
       const contents = document.createElement("span");
       contents.className = "rhythm-tie-content";
-      const inner = renderLine(match[10].trim(), meter, transpose);
+      const inner = renderLine(match[10].trim(), meter, transpose, useAccidentalSvgs);
       const previous = paragraph.lastElementChild;
       if (previous?.matches(".chord-lyric-group") && !previous.querySelector(".lyric").hasChildNodes() &&
           inner.firstElementChild?.matches(".lyric")) {
@@ -1916,7 +1977,7 @@ function renderLine(line, meter, transpose) {
         if (chordIndex > 0) {
           chord.append(textNode(" "));
         }
-        chord.append(createChordName(transposeChord(value, transpose)));
+        chord.append(createChordName(transposeChord(value, transpose), useAccidentalSvgs));
       });
       const nextMatch = matches[index + 1];
       const lyricEnd = nextMatch ? nextMatch.index : line.length;
@@ -1994,7 +2055,7 @@ function renderLine(line, meter, transpose) {
   return paragraph;
 }
 
-function appendSection(container, section, meter, transpose) {
+function appendSection(container, section, meter, transpose, useAccidentalSvgs) {
   const sectionElement = document.createElement("section");
   sectionElement.className = "song-section";
   if (section.type === "chorus") {
@@ -2024,9 +2085,9 @@ function appendSection(container, section, meter, transpose) {
   }
   section.lines.forEach((line) => {
     if (typeof line === "string") {
-      sectionElement.append(renderLine(line, meter, transpose));
+      sectionElement.append(renderLine(line, meter, transpose, useAccidentalSvgs));
     } else if (line.text !== undefined) {
-      const element = renderLine(line.text, meter, transpose);
+      const element = renderLine(line.text, meter, transpose, useAccidentalSvgs);
       if (line.text) element.dataset.sourceLine = line.sourceLine;
       sectionElement.append(element);
     } else if (line.transpose !== undefined) {
@@ -2156,7 +2217,7 @@ function createDiagram(entry, fretCount) {
   return svg;
 }
 
-function appendDictionary(container, diagrams, title, fretCount, sourceLine) {
+function appendDictionary(container, diagrams, title, fretCount, sourceLine, useAccidentalSvgs) {
   if (!title && !diagrams.some(Boolean)) {
     diagrams.forEach(() => container.append(renderLine("")));
     return;
@@ -2185,7 +2246,7 @@ function appendDictionary(container, diagrams, title, fretCount, sourceLine) {
     card.className = "diagram-card";
     card.dataset.sourceLine = entry.sourceLine;
     const label = document.createElement("strong");
-    label.append(createChordName(entry.name));
+    label.append(createChordName(entry.name, useAccidentalSvgs));
     card.append(label);
     if (entry.error) {
       const error = document.createElement("span");
@@ -2659,6 +2720,7 @@ function render(sourceText) {
   });
   const maskedSource = maskComments(normalizedSource);
   const scoreSettings = applyScoreSettings(maskedSource);
+  const useAccidentalSvgs = !scoreSettings.error && scoreSettings.settings.useAccidentalSvgs;
   ["--score-chord-font", "--font-scale"].forEach((name) => {
     const value = preview.style.getPropertyValue(name);
     if (value) chordListPopup.style.setProperty(name, value);
@@ -2846,7 +2908,7 @@ function render(sourceText) {
       descriptionElement.dataset.sourceLine = block.sourceLine;
       content.append(descriptionElement);
     } else if (block.type === "section") {
-      appendSection(content, block.section, meter, transpose);
+      appendSection(content, block.section, meter, transpose, useAccidentalSvgs);
     } else if (block.type === "transpose") {
       applyTranspose(transpose, block.transpose);
     } else if (block.type === "preference") {
@@ -2854,7 +2916,7 @@ function render(sourceText) {
     } else if (block.type === "dictionary") {
       appendDictionary(content, block.diagrams, block.title,
         scoreSettings.error ? defaultScoreSettings.fretCount : scoreSettings.settings.fretCount,
-        block.sourceLine);
+        block.sourceLine, useAccidentalSvgs);
     } else if (block.type === "image") {
       const element = createImageBlock(block.options, block.title);
       element.dataset.sourceLine = block.sourceLine;
@@ -2881,6 +2943,8 @@ function render(sourceText) {
 function update() {
   const lines = source.value.split("\n");
   const chords = getChordsInOrder(source.value);
+  const scoreSettings = readScoreSettings(getDocumentText());
+  const useAccidentalSvgs = !scoreSettings.error && scoreSettings.settings.useAccidentalSvgs;
   const visibleLineCount = Math.max(1, lines.length);
   source.parentElement.style.setProperty("--line-number-digits", `${Math.max(3, String(visibleLineCount).length)}ch`);
   statusChords.textContent = `Acordes: ${chords.length}`;
@@ -2894,7 +2958,7 @@ function update() {
       entry.setAttribute("aria-label", `Inserir acorde ${chord.name}`);
       const name = document.createElement("span");
       name.className = "chord-tooltip-name";
-      name.append(createChordName(chord.name));
+      name.append(createChordName(chord.name, useAccidentalSvgs));
       entry.append(name);
       chordListPopup.append(entry);
     });

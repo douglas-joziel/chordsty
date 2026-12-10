@@ -2111,6 +2111,10 @@ body.editor-app {
   gap: 12px;
 }
 
+.settings-accidental-option {
+  margin-top: 10px;
+}
+
 .score-settings select,
 .settings-font-button {
   appearance: none;
@@ -3575,6 +3579,46 @@ body.editor-app {
 .chord-name {
   display: inline-flex;
   align-items: flex-start;
+}
+
+.chord-symbol {
+  position: relative;
+  display: inline-block;
+  vertical-align: -.1em;
+}
+
+.chord-symbol-text {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.chord-symbol svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: currentColor;
+}
+
+.chord-symbol.sharp {
+  width: .36em;
+  height: .9em;
+  vertical-align: -.1em;
+}
+
+.chord-symbol.double-sharp {
+  width: .6em;
+  height: .6em;
+  vertical-align: .05em;
+}
+
+.chord-symbol.diminished {
+  width: .34em;
+  height: .34em;
+  vertical-align: .35em;
 }
 
 .syllable-hyphen {

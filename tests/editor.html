@@ -257,8 +257,51 @@ Sem cifra \observation{   \textbox{FIM}   }
           showTitle: true, showPageNumber: true
         };
         const legacyRead = win.readScoreSettings(`---\n\\settings${JSON.stringify(legacySettings)}\n---\n\n\\title{Compatibilidade}`);
-        expect(!legacyRead.error && legacyRead.settings.showFooter,
-          "Configurações salvas antes da opção de rodapé devem ativá-lo por padrão.");
+        expect(!legacyRead.error && legacyRead.settings.showFooter && !legacyRead.settings.useAccidentalSvgs,
+          "Configurações antigas devem manter o rodapé e os acidentes SVG desativados por padrão.");
+        const footerSettings = { ...legacySettings, showFooter: false };
+        const footerRead = win.readScoreSettings(`---\n\\settings${JSON.stringify(footerSettings)}\n---\n\n\\title{Compatibilidade}`);
+        expect(!footerRead.error && !footerRead.settings.showFooter && !footerRead.settings.useAccidentalSvgs,
+          "Configurações com rodapé salvo devem ganhar o padrão dos acidentes SVG.");
+
+        setText(String.raw`\verse[A]
+\chord{C#}Sustenido \chord{Db}Bemol \chord{Cx}Dobrado sustenido \chord{Cbb}Dobrado bemol
+\chord{E♯}Unicode sustenido \chord{F♭}Unicode bemol \chord{G𝄪}Unicode dobrado sustenido \chord{A𝄫}Unicode dobrado bemol
+\chord{C\ext{#5}{b9}}Extensão \chord{C\dim}Diminuto
+\endverse`);
+        expect(doc.querySelectorAll(".chord-symbol svg").length === 0,
+          "A notação simbólica deve estar desativada por padrão.");
+        doc.querySelector("#settings-button").click();
+        const accidentalSvgToggle = doc.querySelector("#settings-use-accidental-svgs");
+        accidentalSvgToggle.checked = true;
+        doc.querySelector("#settings-form").requestSubmit();
+        const svgAccidentals = Array.from(
+          doc.querySelectorAll(".song-section .chord-symbol-text"), (node) => node.textContent
+        );
+        const chordNames = Array.from(doc.querySelectorAll(".song-section .chord-name"));
+        const flatsUseFont = [1, 3, 5, 7].every((index) =>
+          !chordNames[index].querySelector(".chord-symbol"));
+        const sharpGlyph = doc.querySelector(".song-section .chord-symbol.sharp");
+        const doubleSharpGlyph = doc.querySelector(".song-section .chord-symbol.double-sharp");
+        const diminishedGlyph = doc.querySelector(".song-section .chord-symbol.diminished");
+        const sharpStyle = win.getComputedStyle(sharpGlyph);
+        const doubleSharpStyle = win.getComputedStyle(doubleSharpGlyph);
+        const matchesReferenceSizing =
+          Math.abs(parseFloat(sharpStyle.width) - parseFloat(sharpStyle.fontSize) * 0.36) < 0.5 &&
+          Math.abs(parseFloat(sharpStyle.height) - parseFloat(sharpStyle.fontSize) * 0.9) < 0.5 &&
+          Math.abs(parseFloat(doubleSharpStyle.width) - parseFloat(doubleSharpStyle.fontSize) * 0.6) < 0.5 &&
+          Math.abs(parseFloat(doubleSharpStyle.height) - parseFloat(doubleSharpStyle.fontSize) * 0.6) < 0.5;
+        expect(svgAccidentals.join("") === "♯𝄪♯𝄪♯°" && flatsUseFont &&
+          doc.querySelectorAll(".song-section .chord-symbol svg path").length === 6 &&
+          diminishedGlyph.querySelector("svg path").getAttribute("fill-rule") === "evenodd" &&
+          matchesReferenceSizing && win.readScoreSettings(win.getDocumentText()).settings.useAccidentalSvgs,
+          "A notação simbólica deve incluir diminuto, usar a fonte nos bemóis e preservar os SVGs de sustenido.");
+        doc.querySelector("#settings-button").click();
+        accidentalSvgToggle.checked = false;
+        doc.querySelector("#settings-form").requestSubmit();
+        expect(doc.querySelectorAll(".chord-symbol svg").length === 0 &&
+          !win.readScoreSettings(win.getDocumentText()).settings.useAccidentalSvgs,
+          "Desativar a notação simbólica deve voltar à fonte e salvar a opção.");
         test.finish();
       } catch (error) {
         test.finish(error);
