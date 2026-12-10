@@ -1894,6 +1894,9 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
       matches.push(token);
     }
   }
+  const isChordOrBarMatch = (candidate) =>
+    candidate && (candidate[1] !== undefined ||
+      /^(singlebar|dashedbar|doublebar|finalbar)$/.test(candidate[4] || ""));
   let cursor = 0;
   matches.forEach((match, index) => {
     if (match.index > cursor) {
@@ -1931,7 +1934,11 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
         const types = { singlebar: "single", dashedbar: "dashed", doublebar: "double", finalbar: "final" };
         paragraph.append(createBar(types[match[4]]));
       }
-      cursor = match.index + match[0].length;
+      const nextMatch = matches[index + 1];
+      const separator = nextMatch ? line.slice(match.index + match[0].length, nextMatch.index) : "";
+      cursor = match[4] !== "specialbar" && isChordOrBarMatch(nextMatch) && /^\s*$/.test(separator)
+        ? nextMatch.index
+        : match.index + match[0].length;
     } else if (match[5] !== undefined) {
       const group = document.createElement("span");
       group.className = "chord-group";
@@ -1981,7 +1988,10 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
       });
       const nextMatch = matches[index + 1];
       const lyricEnd = nextMatch ? nextMatch.index : line.length;
-      const lyricText = line.slice(match.index + match[0].length, lyricEnd);
+      const sourceLyricText = line.slice(match.index + match[0].length, lyricEnd);
+      const lyricText = isChordOrBarMatch(nextMatch) && /^\s*$/.test(sourceLyricText)
+        ? ""
+        : sourceLyricText;
       const explicitSyllable = lyricText.match(/^\{([^{}]*)\}/);
       const continuation = explicitSyllable ? lyricText.slice(explicitSyllable[0].length) : "";
       const lyric = document.createElement("span");

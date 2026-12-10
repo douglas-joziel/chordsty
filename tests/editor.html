@@ -119,6 +119,32 @@
           "Cifras e nomes de diagramas devem usar Kalam por padrão.");
 
         setText(String.raw`\verse[A]
+\chord{C} \singlebar \chord{D} \chord{E} \singlebar \chord{F}
+\endverse`);
+        const spacingLine = Array.from(doc.querySelectorAll(".song-line"))
+          .find((line) => line.querySelectorAll(".measure-bar-single").length === 2);
+        const spacingChords = Array.from(spacingLine.children)
+          .filter((child) => child.matches(".chord-lyric-group"));
+        const spacingBars = Array.from(spacingLine.children)
+          .filter((child) => child.matches(".measure-bar-single"));
+        const scale = spacingBars[0].getBoundingClientRect().height /
+          parseFloat(win.getComputedStyle(spacingBars[0]).height);
+        const chordContentRight = (group) => {
+          const chord = group.querySelector(".chord");
+          return chord.getBoundingClientRect().right -
+            parseFloat(win.getComputedStyle(chord).paddingRight) * scale;
+        };
+        const gaps = [
+          spacingBars[0].getBoundingClientRect().left - chordContentRight(spacingChords[0]),
+          spacingChords[1].getBoundingClientRect().left - spacingBars[0].getBoundingClientRect().right,
+          spacingChords[2].getBoundingClientRect().left - chordContentRight(spacingChords[1]),
+          spacingBars[1].getBoundingClientRect().left - chordContentRight(spacingChords[2]),
+          spacingChords[3].getBoundingClientRect().left - spacingBars[1].getBoundingClientRect().right
+        ];
+        expect(gaps.every((gap) => Math.abs(gap - 14 * scale) < 0.1),
+          "Barras e acordes consecutivos devem manter espaços horizontais de 14 px.");
+
+        setText(String.raw`\verse[A]
 Primeira linha
 \chord{C}Segunda linha
 Terceira linha \singlebar
