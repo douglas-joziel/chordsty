@@ -294,6 +294,93 @@ Texto normal
           doc.querySelectorAll(".song-section-no-chords .song-line").length === 120,
           "A seção compacta deve preservar todas as linhas e a opção ao atravessar páginas.");
 
+        const contentBottom = (page) => {
+          const bounds = page.getBoundingClientRect();
+          const style = win.getComputedStyle(page);
+          const scale = bounds.width / parseFloat(style.width);
+          return bounds.bottom - parseFloat(style.paddingBottom) * scale;
+        };
+        const atPageBottom = (section) => {
+          const page = section.closest(".paper-page");
+          return Math.abs(contentBottom(page) - section.getBoundingClientRect().bottom) < 1;
+        };
+        setText(String.raw`\verse[A]
+\chord{C}Música
+\endverse
+\vfill
+
+\extra[INSTRUÇÕES]
+\nochords
+Começar suavemente.
+\endextra`);
+        let filledSection = doc.querySelector(".song-section-no-chords");
+        expect(doc.querySelectorAll(".paper-page").length === 1 && atPageBottom(filledSection) &&
+          doc.querySelector(".vertical-fill").getBoundingClientRect().height > 0 &&
+          filledSection.getBoundingClientRect().bottom < doc.querySelector(".paper-page-footer").getBoundingClientRect().top,
+          "O espaço flexível deve levar a seção ao fim da área útil sem sobrepor o rodapé.");
+
+        for (const ending of ["\n", "\n \t\n\n"]) {
+          setText(String.raw`\verse[A]
+Música
+\endverse
+\vfill
+\extra[INSTRUÇÕES]
+\nochords
+Texto
+\endextra` + ending);
+          expect(atPageBottom(doc.querySelector(".song-section-no-chords")) &&
+            !doc.querySelector(".paper-page > .blank-line"),
+            "Linhas vazias no fim do editor não devem afastar o conteúdo do fim da página.");
+        }
+        setText("\\verse[A]\nPrimeira linha\n\nSegunda linha\n\\endverse\n\n\\verse[B]\nOutra linha\n\\endverse\n\n");
+        expect(doc.querySelectorAll(".song-section .blank-line").length === 1 &&
+          doc.querySelectorAll(".paper-page > .blank-line").length === 1,
+          "Linhas vazias entre conteúdos devem continuar visíveis, mesmo quando há linhas vazias no fim.");
+        setText("\\verse[A]\nTexto\n\n\n");
+        expect(doc.querySelectorAll(".song-section .blank-line").length === 0,
+          "Linhas vazias no fim de uma seção ainda não encerrada devem ser ignoradas.");
+        setText("\\verse[A]\nTexto\n\\endverse\n\n% comentário\n\n");
+        expect(doc.querySelectorAll(".paper-page > .blank-line").length === 1,
+          "Uma linha vazia antes de um comentário final não deve ser tratada como linha vazia no fim do editor.");
+
+        const precedingLines = Array.from({ length: 17 }, (_, index) => `\\chord{C}Linha ${index + 1}`).join("\n");
+        const instructions = Array.from({ length: 12 }, (_, index) => `Instrução ${index + 1}`).join("\n");
+        setText(`\\verse[A]\n${precedingLines}\n\\endverse\n\\vfill\n\\extra[INSTRUÇÕES]\n\\nochords\n${instructions}\n\\endextra`);
+        filledSection = doc.querySelector(".song-section-no-chords");
+        expect(doc.querySelectorAll(".paper-page").length === 2 &&
+          filledSection.closest(".paper-page") === doc.querySelectorAll(".paper-page")[1] &&
+          filledSection.querySelectorAll(".song-line").length === 12 && atPageBottom(filledSection),
+          "Quando a seção não couber inteira, ela deve ir para o fim da página seguinte.");
+
+        const longInstructions = Array.from({ length: 120 }, (_, index) => `Instrução ${index + 1}`).join("\n");
+        setText(`\\verse[A]\nMúsica\n\\endverse\n\\vfill\n\\extra[INSTRUÇÕES]\n\\nochords\n${longInstructions}\n\\endextra`);
+        expect(doc.querySelectorAll(".paper-page").length > 2 &&
+          doc.querySelectorAll(".song-section-no-chords .song-line").length === 120 &&
+          doc.querySelectorAll(".paper-page")[1].querySelector(".song-section-no-chords"),
+          "Uma seção maior que a página deve começar na próxima página e ser dividida sem perder linhas.");
+
+        setText(String.raw`\verse[A]
+Música
+\endverse
+\vfill
+\vfill
+\extra[INSTRUÇÕES]
+\nochords
+Texto
+\endextra`);
+        const fills = Array.from(doc.querySelectorAll(".vertical-fill"));
+        expect(fills.length === 2 && fills[0].getBoundingClientRect().height > 0 &&
+          Math.abs(fills[0].getBoundingClientRect().height - fills[1].getBoundingClientRect().height) < 0.1 &&
+          atPageBottom(doc.querySelector(".song-section-no-chords")),
+          "Espaços flexíveis consecutivos devem compartilhar o espaço disponível.");
+        setText("\\verse[A]\nTexto\n\\endverse\n\\vfill");
+        expect(doc.querySelectorAll(".paper-page").length === 1 && !doc.querySelector(".vertical-fill"),
+          "Um espaço flexível no fim do documento não deve criar páginas ou espaços extras.");
+        setText("\\verse[A]\n\\vfill\nTexto\n\\endverse");
+        expect(doc.querySelector(".metadata-error")?.textContent.includes("espaço vertical flexível") &&
+          !doc.querySelector(".vertical-fill"),
+          "O comando dentro de uma seção deve gerar um erro explícito.");
+
         setText(String.raw`\chorus[REFRÃO]
 \chord{G}Hoje longe, \chord{G7}muitas léguas \observation{\textbox{FIM}}
 \chord{C}Antes \observation{Segue para \textbox{REFRÃO}} depois
@@ -401,6 +488,22 @@ Sem cifra \observation{   \textbox{FIM}   }
           footer.querySelector(".paper-page-footer-name").textContent === "chordsty" &&
           footer.querySelector(".paper-page-footer-brand").href === "https://douglas-joziel.github.io/chordsty/",
           "O rodapé deve conter somente a marca clicável do chordsty.");
+        for (const scale of [0.8, 1, 1.4]) {
+          score.style.setProperty("--font-scale", scale);
+          for (const page of pages) {
+            const bounds = page.getBoundingClientRect();
+            const style = win.getComputedStyle(page);
+            const zoom = bounds.width / parseFloat(style.width);
+            const header = page.querySelector(".paper-page-header").getBoundingClientRect();
+            const footerBounds = page.querySelector(".paper-page-footer").getBoundingClientRect();
+            const headerGap = bounds.top + parseFloat(style.paddingTop) * zoom - header.bottom;
+            const footerGap = footerBounds.top - (bounds.bottom - parseFloat(style.paddingBottom) * zoom);
+            expect(Math.abs(headerGap - footerGap) < 0.5 &&
+              Math.abs((bounds.bottom - footerBounds.bottom) / zoom - 11 * 96 / 25.4) < 0.1,
+              `As margens junto ao cabeçalho e rodapé devem ser iguais na escala ${scale}, sem mover o rodapé.`);
+          }
+        }
+        score.style.removeProperty("--font-scale");
 
         footerSettingsButton.click();
         footerToggle.checked = false;

@@ -219,6 +219,7 @@ const insertions = {
   dynamics: { prefix: "\\dynamics{", suffix: "}" },
   songspace: { prefix: "\\songspace ", suffix: "" },
   newpage: { prefix: "\\newpage", suffix: "", line: true, contentOnNewLine: true },
+  vfill: { prefix: "\\vfill", suffix: "", line: true, contentOnNewLine: true },
   extension: { prefix: "\\ext{", suffix: "}{}" },
   dim: { prefix: "\\dim", suffix: "" },
   sh: { prefix: "\\sh", suffix: "" },
@@ -357,9 +358,10 @@ function insertionContextError(command, start, end) {
     if (validNamePosition) return "";
     if (symbol) return "Posicione o cursor dentro do nome de um acorde ou diagrama para inserir este símbolo.";
   }
-  if (command === "newpage" &&
+  if ((command === "newpage" || command === "vfill") &&
       (context || (inlineCommand && ["acorde", "diagrama"].includes(inlineCommand.type)))) {
-    return "Posicione o cursor fora de seções, dicionários e imagens para inserir uma quebra de página.";
+    return `Posicione o cursor fora de seções, dicionários e imagens para inserir ${
+      command === "newpage" ? "uma quebra de página" : "espaço vertical flexível"}.`;
   }
   if (inlineCommand) {
     if (inlineCommand.type === "metadado") {
@@ -2550,6 +2552,7 @@ function paginate(content, title, metadata, showTitle, showPageNumber, showFoote
   let page = createPaperPage();
   let pendingBreak = false;
   let manualBreakLines = [];
+  let pendingFills = [];
   const pageBreakTargets = new Map();
   const hasPageContent = (currentPage) =>
     Boolean(currentPage.textContent.trim() || currentPage.querySelector("img, svg"));
@@ -2563,12 +2566,17 @@ function paginate(content, title, metadata, showTitle, showPageNumber, showFoote
   }
   Array.from(content.childNodes).forEach((node) => {
     if (node.classList.contains("manual-page-break")) {
+      pendingFills = [];
       manualBreakLines.push(node.dataset.sourceLine);
       if (hasPageContent(page)) pendingBreak = true;
       return;
     }
+    if (node.classList.contains("vertical-fill")) {
+      pendingFills.push(node);
+      return;
+    }
     const blank = node.classList.contains("blank-line");
-    if (blank && manualBreakLines.length) return;
+    if (blank && (manualBreakLines.length || pendingFills.length)) return;
     if (pendingBreak) {
       if (blank) return;
       page = createPaperPage();
@@ -2576,6 +2584,16 @@ function paginate(content, title, metadata, showTitle, showPageNumber, showFoote
     }
     if (blank && isEmptyNewPage(page)) {
       return;
+    }
+    if (pendingFills.length) {
+      if (hasPageContent(page)) {
+        page.append(node);
+        const overflows = pageOverflows(page);
+        node.remove();
+        if (overflows) page = createPaperPage();
+      }
+      pendingFills.forEach((fill) => page.append(fill));
+      pendingFills = [];
     }
     if (node.classList.contains("paper-title") && metadataElement) {
       page.append(metadataElement);
@@ -2623,6 +2641,19 @@ function paginate(content, title, metadata, showTitle, showPageNumber, showFoote
   });
 
   const pages = Array.from(preview.querySelectorAll(".paper-page"));
+  pages.forEach((currentPage) => {
+    const fills = Array.from(currentPage.querySelectorAll(":scope > .vertical-fill"));
+    if (!fills.length) return;
+    const last = currentPage.lastElementChild;
+    const bounds = currentPage.getBoundingClientRect();
+    const style = getComputedStyle(currentPage);
+    const scale = bounds.width / parseFloat(style.width);
+    const bottom = bounds.bottom - parseFloat(style.paddingBottom) * scale;
+    const available = (bottom - last.getBoundingClientRect().bottom) / scale;
+    fills.forEach((fill) => {
+      fill.style.height = `${Math.max(0, available) / fills.length}px`;
+    });
+  });
   pageBreakTargets.forEach((lines, targetPage) => {
     lines.forEach((line) => {
       const marker = document.createElement("span");
@@ -2745,6 +2776,7 @@ window.matchMedia("print").addEventListener("change", updateTies);
 
 function render(sourceText) {
   const normalizedSource = sourceText.replace(/\r\n/g, "\n");
+  const trailingWhitespaceStart = normalizedSource.search(/\s*$/);
   const frontMatter = settingsFrontMatterMetrics(normalizedSource);
   const commentedLines = normalizedSource.split("\n").map((line) => {
     const comment = analyzeComment(line);
@@ -2793,6 +2825,7 @@ function render(sourceText) {
 
   lines.forEach((maskedLine, lineIndex) => {
     const { visible: sourceLine, original, offset } = sourceLines[lineIndex];
+    if (offset >= trailingWhitespaceStart) return;
     if (commentedLines[original]) return;
     const line = unescapePercents(normalizedSource.slice(offset, offset + maskedLine.length)
       .split("\n").flatMap((part) => {
@@ -2818,14 +2851,15 @@ function render(sourceText) {
       }
       return;
     }
-    if (trimmed === "\\newpage") {
+    if (trimmed === "\\newpage" || trimmed === "\\vfill") {
+      const isPageBreak = trimmed === "\\newpage";
       if (section || dictionary) {
         metadata.errors.push({
-          message: "A quebra de página deve ficar fora de seções, dicionários e imagens.",
+          message: `${isPageBreak ? "A quebra de página" : "O espaço vertical flexível"} deve ficar fora de seções, dicionários e imagens.`,
           sourceLine
         });
       } else {
-        blocks.push({ type: "newpage", sourceLine });
+        blocks.push({ type: isPageBreak ? "newpage" : "vfill", sourceLine });
       }
       return;
     }
@@ -2960,6 +2994,11 @@ function render(sourceText) {
     } else if (block.type === "newpage") {
       const marker = document.createElement("div");
       marker.className = "manual-page-break";
+      marker.dataset.sourceLine = block.sourceLine;
+      content.append(marker);
+    } else if (block.type === "vfill") {
+      const marker = document.createElement("div");
+      marker.className = "vertical-fill";
       marker.dataset.sourceLine = block.sourceLine;
       content.append(marker);
     }

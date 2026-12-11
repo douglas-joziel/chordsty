@@ -2882,7 +2882,8 @@ body.editor-app {
   flex: 0 0 297mm;
   width: 210mm;
   height: 297mm;
-  padding: 25mm;
+  /* Match the header gap: 3px for its border and padding, plus the 3pt height difference. */
+  padding: 25mm 25mm calc(25mm - 3px - 3pt * var(--font-scale, 1));
   overflow: hidden;
   background: var(--paper);
   box-shadow: 0 5px 22px #25324726;

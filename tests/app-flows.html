@@ -72,6 +72,18 @@
           "A opção não deve inserir uma seção dentro de outra.");
         doc.querySelector("#notice-dialog").close();
 
+        setText("");
+        source.focus();
+        doc.querySelector('[data-insert="vfill"]').click();
+        expect(source.value === "\\vfill" && source.selectionStart === source.value.length,
+          "A opção de espaço vertical deve inserir o comando fora de seções.");
+        setText("\\verse[A]\nTexto\n\\endverse");
+        source.setSelectionRange(source.value.indexOf("Texto"), source.value.indexOf("Texto"));
+        doc.querySelector('[data-insert="vfill"]').click();
+        expect(!source.value.includes("\\vfill") && doc.querySelector("#notice-dialog").open,
+          "A opção de espaço vertical deve impedir inserção dentro de uma seção.");
+        doc.querySelector("#notice-dialog").close();
+
         setText(String.raw`\transpose{1}
 \verse[A]
 \chord{C}Sol
