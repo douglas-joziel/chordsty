@@ -1639,9 +1639,13 @@ function getChordsInOrder(text) {
 function updateDocumentStatus() {
   const isSaved = savedSource !== null && getDocumentText() === savedSource;
   const fileName = documentStatus.querySelector(".document-file-name");
+  const draftPrefix = "Rascunho: ";
+  const displayFileName = documentFileName.startsWith(draftPrefix)
+    ? `${documentFileName.slice(draftPrefix.length)} (rascunho)`
+    : documentFileName;
   fileName.hidden = documentFileName === "Sem arquivo";
-  fileName.textContent = documentFileName;
-  fileName.title = documentFileName;
+  fileName.textContent = displayFileName;
+  fileName.title = displayFileName;
   documentStatus.dataset.saved = String(isSaved);
   documentStatus.querySelector(".document-status-label").textContent = isSaved ? "Salvo" : "Não salvo";
 }

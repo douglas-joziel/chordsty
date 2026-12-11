@@ -250,7 +250,8 @@
         win = frame.contentWindow;
         source = doc.querySelector("#source");
         expect(source.value === persistedText &&
-          doc.querySelector("#document-status").dataset.saved === "false",
+          doc.querySelector("#document-status").dataset.saved === "false" &&
+          doc.querySelector(".document-file-name").textContent === "importada.txt (rascunho)",
           "Reabrir o app deve restaurar o rascunho como não salvo.");
 
         const zoomMenu = doc.querySelector(".zoom-menu");
