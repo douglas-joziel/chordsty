@@ -3449,10 +3449,11 @@ body.editor-app {
 }
 
 .song-line {
+  --song-line-min-height: max(37px, calc(17px * var(--font-scale, 1) + 1.2em));
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  min-height: max(37px, calc(17px * var(--font-scale, 1) + 1.2em));
+  min-height: var(--song-line-min-height);
   margin: 0;
   font-size: calc(12pt * var(--font-scale, 1));
   line-height: 1.2;
@@ -3496,6 +3497,19 @@ body.editor-app {
   margin-top: 6px;
 }
 
+.song-section-no-chords .song-line:not(.blank-line) {
+  min-height: 0;
+  line-height: calc(17px * var(--font-scale, 1));
+}
+
+.song-section-no-chords .song-line:has(> .lyric > :is(.observation-box, .inline-chord)) {
+  align-items: last baseline;
+}
+
+.song-section-no-chords .song-line:not(.blank-line) + .song-line:not(.blank-line) {
+  margin-top: calc(6px + var(--song-line-min-height) - (17px * var(--font-scale, 1) + 1.2em));
+}
+
 .song-line.blank-line {
   min-height: var(--blank-line-height);
   height: var(--blank-line-height);
@@ -3537,11 +3551,20 @@ body.editor-app {
   line-height: 1;
 }
 
+.chord,
+.inline-chord {
+  color: var(--score-chord-color, var(--chord));
+  font-family: var(--score-chord-font, "Kalam", cursive);
+  font-weight: 700;
+}
+
+.inline-chord {
+  font-style: normal;
+}
+
 .chord {
   min-height: calc(17px * var(--font-scale, 1));
   align-items: baseline;
-  color: var(--score-chord-color, var(--chord));
-  font-family: var(--score-chord-font, "Kalam", cursive);
 }
 
 .song-line:has(.rhythm-symbol:not(.tempo-figure)) .chord {
@@ -3842,7 +3865,7 @@ body.editor-app {
 }
 
 .paper,
-.paper :not(.chord, .chord *, .diagram-card > strong, .diagram-card > strong *,
+.paper :not(.chord, .chord *, .inline-chord, .inline-chord *, .diagram-card > strong, .diagram-card > strong *,
   .paper-page-footer-mark, .paper-page-footer-mark *) {
   color: #000000 !important;
 }
@@ -3927,6 +3950,8 @@ body.editor-app {
 
   .paper .chord,
   .paper .chord *,
+  .paper .inline-chord,
+  .paper .inline-chord *,
   .paper .diagram-card > strong,
   .paper .diagram-card > strong *,
   .paper .paper-page-footer-mark {

@@ -20,6 +20,14 @@
       const test = TestHelper.createRunner(document.querySelector("#result"));
       const expect = test.assert;
       const setText = (text) => TestHelper.setText(source, text, win);
+      const baselineOf = (element) => {
+        const marker = doc.createElement("span");
+        marker.style.cssText = "display:inline-block;width:0;height:0;vertical-align:baseline";
+        element.append(marker);
+        const baseline = marker.getBoundingClientRect().bottom;
+        marker.remove();
+        return baseline;
+      };
       try {
         expect(source.value === "" && doc.querySelector("#document-status").dataset.saved === "false",
           "Uma sessão nova deve começar vazia e sem alterações pendentes.");
@@ -161,6 +169,130 @@ Quinta linha
             `Linhas com letra, acorde ou barra devem ter o mesmo espaçamento na escala ${scale}.`);
         }
         score.style.removeProperty("--font-scale");
+
+        setText(String.raw`\verse[A]
+Primeira linha
+\nochords
+Segunda linha
+
+Terceira linha
+\endverse
+\chorus[REFRÃO]
+\nochords
+Primeira linha
+Segunda linha
+\endchorus
+\extra[INSTRUÇÕES]
+\nochords
+Primeira linha
+Segunda linha
+\endextra
+\verse[B]
+\chord{C}Primeira linha
+\chord{G}Segunda linha
+\endverse`);
+        const compactSections = Array.from(doc.querySelectorAll(".song-section"));
+        expect(compactSections.length === 4 &&
+          compactSections.slice(0, 3).every((section) => section.classList.contains("song-section-no-chords")) &&
+          !compactSections[3].classList.contains("song-section-no-chords") &&
+          !doc.querySelector(".paper").textContent.includes("\\nochords"),
+          "O comando deve compactar somente a seção em que aparece, inclusive quando não é a primeira linha.");
+        for (const scale of [0.8, 1, 1.4]) {
+          score.style.setProperty("--font-scale", scale);
+          const compact = compactSections[0].querySelectorAll(".song-line:not(.blank-line)");
+          const normal = compactSections[3].querySelectorAll(".song-line");
+          const compactGap = compact[1].getBoundingClientRect().top - compact[0].getBoundingClientRect().bottom;
+          const chord = normal[1].querySelector(".chord").getBoundingClientRect();
+          const lyric = normal[0].querySelector(".chord-lyric-group > .lyric").getBoundingClientRect();
+          expect(Math.abs(compactGap - (chord.top - lyric.bottom)) < 0.1 &&
+            compact[2].getBoundingClientRect().top > compact[1].getBoundingClientRect().bottom,
+            `O texto compacto deve usar o espaço entre letra e cifra seguinte e preservar linhas em branco na escala ${scale}.`);
+        }
+        score.style.removeProperty("--font-scale");
+
+        setText(String.raw`\transpose{1}
+\verse[A]
+\chord{C}Letra
+\endverse
+\extra[INSTRUÇÕES]
+\nochords
+No acorde \inlinechord{Cm7} vamos tocar \textbox{forte}.
+\endextra
+\verse[B]
+Sem a opção \inlinechord{Cm7}.
+\endverse`);
+        const inlineLine = doc.querySelector(".song-section-no-chords .song-line");
+        const inlineChord = inlineLine.querySelector(".inline-chord");
+        const regularChord = doc.querySelector(".song-section:not(.song-section-no-chords) .chord");
+        const inlineStyle = win.getComputedStyle(inlineChord);
+        const chordStyle = win.getComputedStyle(regularChord);
+        expect(inlineLine.textContent === "No acorde Cm7 vamos tocar forte." &&
+          regularChord.textContent === "C#" && inlineChord.textContent === "Cm7" &&
+          ["fontFamily", "fontWeight", "fontStyle", "color"].every((property) => inlineStyle[property] === chordStyle[property]) &&
+          doc.querySelector("#status-chords").textContent === "Acordes: 1" &&
+          doc.querySelectorAll(".song-section")[2].textContent.includes("\\inlinechord{Cm7}"),
+          "A cifra inline deve manter o texto e a posição, usar o estilo de cifra e não ser transposta nem contada.");
+        for (const scale of [0.8, 1, 1.4]) {
+          score.style.setProperty("--font-scale", scale);
+          const text = inlineLine.querySelector(".lyric");
+          expect(Math.abs(baselineOf(text) - baselineOf(inlineChord)) < 0.1 &&
+            Math.abs(baselineOf(text) - baselineOf(inlineLine.querySelector(".observation-box"))) < 0.1,
+            `A cifra inline, a caixa e o texto devem compartilhar a base na escala ${scale}.`);
+        }
+        score.style.removeProperty("--font-scale");
+
+        setText(String.raw`\extra[INSTRUÇÕES]
+\nochords
+\textbox{INÍCIO} Começar \textbox{suavemente} no \textbox{FIM}
+\chord{C}Acorde \textbox{atenção}
+\observation{Cabeçalho \textbox{NOTA}}
+\endextra
+\verse[A]
+Texto normal
+\endverse`);
+        const compactText = doc.querySelector(".song-section-no-chords");
+        const compactLines = compactText.querySelectorAll(".song-line");
+        expect(Array.from(compactLines[0].querySelectorAll(".observation-box"), (box) => box.textContent)
+          .join("|") === "INÍCIO|suavemente|FIM" &&
+          compactLines[0].textContent === "INÍCIO Começar suavemente no FIM" &&
+          compactLines[1].querySelector(".chord") &&
+          compactLines[1].querySelector(".observation-box")?.textContent === "atenção" &&
+          compactText.querySelector(".section-observation .observation-box")?.textContent === "NOTA",
+          "Textboxes devem funcionar no início, meio e fim de linhas compactas, inclusive com cifras e observações.");
+        for (const scale of [0.8, 1, 1.4]) {
+          score.style.setProperty("--font-scale", scale);
+          for (const line of compactLines) {
+            const text = line.querySelector(".lyric:not(:has(.observation-box))");
+            const baseline = baselineOf(text);
+            for (const box of line.querySelectorAll(".observation-box")) {
+              const boxBaseline = baselineOf(box);
+              expect(Math.abs(boxBaseline - baseline) < 0.1 &&
+                box.getBoundingClientRect().bottom > boxBaseline,
+                `O texto e o contorno da caixa devem acompanhar a base da linha na escala ${scale}.`);
+            }
+          }
+        }
+        score.style.removeProperty("--font-scale");
+
+        setText(String.raw`\extra[INSTRUÇÕES]
+\nochords
+\tie{\chord{C}\half \singlebar \chord{G}\half}
+\endextra
+\verse[A]
+Texto normal
+\endverse`);
+        expect(doc.querySelectorAll(".song-section-no-chords .chord").length === 2 &&
+          !doc.querySelector(".metadata-error") &&
+          !doc.querySelectorAll(".song-section")[1].classList.contains("song-section-no-chords"),
+          "Cifras em uma seção compacta devem continuar visíveis sem produzir aviso ou afetar a seção seguinte.");
+
+        const manyLines = Array.from({ length: 120 }, (_, index) => `Instrução ${index + 1}`).join("\n");
+        setText(`\\extra[INSTRUÇÕES]\n\\nochords\n${manyLines}\n\\endextra`);
+        const compactPages = Array.from(doc.querySelectorAll(".paper-page .song-section"));
+        expect(compactPages.length > 1 &&
+          compactPages.every((section) => section.classList.contains("song-section-no-chords")) &&
+          doc.querySelectorAll(".song-section-no-chords .song-line").length === 120,
+          "A seção compacta deve preservar todas as linhas e a opção ao atravessar páginas.");
 
         setText(String.raw`\chorus[REFRÃO]
 \chord{G}Hoje longe, \chord{G7}muitas léguas \observation{\textbox{FIM}}

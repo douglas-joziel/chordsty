@@ -344,6 +344,13 @@
 \extra[INTRODUÇÃO]
 \chord{C} \chord{G}
 \endextra</code></pre>
+        <p>Para escrever instruções ou anotações sem reservar espaço para cifras, escolha <strong>Seções da música &gt; Seção extra &gt; Instruções de ensaio</strong> ou coloque <code>\nochords</code> em uma linha própria dentro de um verso, refrão ou seção extra. Ele vale para toda a seção; as demais mantêm o espaçamento normal. Se a seção contiver cifras, elas continuam visíveis. Use <code>\textbox{texto}</code> diretamente nas linhas para destacar um trecho.</p>
+        <pre><code>\extra[INSTRUÇÕES]
+\nochords
+Começar \textbox{suavemente}.
+No final, diminuir o andamento.
+\endextra</code></pre>
+        <p>Em uma seção com <code>\nochords</code>, use <code>\inlinechord{Cm7}</code> para destacar uma cifra dentro do texto, na mesma linha. O conteúdo é apenas formatado: não é transposto nem incluído na lista de acordes.</p>
         <h3>Posicionar acordes sobre a letra</h3>
         <p>Coloque <code>\chord{C}</code> imediatamente antes da sílaba onde o acorde deve aparecer. Por exemplo, em <code>Ca\chord{G}minho</code>, o G fica sobre “minho”. Para colocar mais de um acorde sobre a mesma sílaba, separe os acordes por vírgula e delimite a sílaba entre chaves: <code>\chord{C,G}{Mu}sica</code>. Quando houver espaço, os traços entre sílabas são calculados automaticamente.</p>
         <p>Para indicar acidentes, use <code>b</code>, <code>#</code>, <code>bb</code> ou <code>x</code>. Também estão disponíveis <code>\sh</code>, <code>\fl</code>, <code>\dss</code> e <code>\dfs</code>. O comando <code>\songspace</code> acrescenta espaço entre elementos.</p>

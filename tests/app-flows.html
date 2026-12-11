@@ -49,6 +49,29 @@
         expect(symbolsSubmenu.open, "O submenu Símbolos deve continuar abrindo ao clicar.");
         chordMenu.click();
 
+        const rehearsalButton = doc.querySelector('#extra-section-submenu [data-insert="extraRehearsal"]');
+        expect(rehearsalButton.textContent.includes("Instruções de ensaio"),
+          "O submenu de seções extras deve oferecer instruções de ensaio.");
+        setText("");
+        source.focus();
+        rehearsalButton.click();
+        expect(source.value === "\\extra[INSTRUÇÕES DE ENSAIO]\n\\nochords\n\n\\endextra" &&
+          source.selectionStart === source.value.indexOf("\n\\endextra") &&
+          doc.querySelector(".song-section-no-chords .section-mark").textContent === "INSTRUÇÕES DE ENSAIO",
+          "A opção deve inserir uma seção compacta com o cursor pronto para escrever.");
+        setText("Começar suave");
+        source.focus();
+        source.setSelectionRange(0, source.value.length);
+        rehearsalButton.click();
+        expect(source.value === "\\extra[INSTRUÇÕES DE ENSAIO]\n\\nochords\nComeçar suave\n\\endextra",
+          "A opção deve envolver o texto selecionado na seção de instruções.");
+        const unchanged = source.value;
+        source.setSelectionRange(source.value.indexOf("Começar"), source.value.indexOf("Começar"));
+        rehearsalButton.click();
+        expect(source.value === unchanged && doc.querySelector("#notice-dialog").open,
+          "A opção não deve inserir uma seção dentro de outra.");
+        doc.querySelector("#notice-dialog").close();
+
         setText(String.raw`\transpose{1}
 \verse[A]
 \chord{C}Sol

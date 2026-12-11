@@ -210,6 +210,7 @@ const insertions = {
   extraIntro: { prefix: "\\extra[INTRODUÇÃO]\n", suffix: "\n\\endextra", line: true },
   extraInterlude: { prefix: "\\extra[INTERLÚDIO]\n", suffix: "\n\\endextra", line: true },
   extraBridge: { prefix: "\\extra[PONTE]\n", suffix: "\n\\endextra", line: true },
+  extraRehearsal: { prefix: "\\extra[INSTRUÇÕES DE ENSAIO]\n\\nochords\n", suffix: "\n\\endextra", line: true },
   chord: { prefix: "\\chord{", suffix: "}", placeholder: "C" },
   dictionary: { prefix: "\\dictionary[DICIONÁRIO DE ACORDES]\n", suffix: "\n\\enddictionary", line: true },
   observation: { prefix: "\\observation{", suffix: "}", placeholder: "Observação" },
@@ -373,7 +374,7 @@ function insertionContextError(command, start, end) {
     }
     return `Posicione o cursor fora do ${inlineCommand.type} para inserir este comando.`;
   }
-  const sectionCommands = ["verse", "chorus", "extraIntro", "extraInterlude", "extraBridge"];
+  const sectionCommands = ["verse", "chorus", "extraIntro", "extraInterlude", "extraBridge", "extraRehearsal"];
   const metadataLabels = {
     title: "um título",
     description: "uma descrição",
@@ -1839,6 +1840,13 @@ function createSongSpace() {
   return space;
 }
 
+function createTextBox(text) {
+  const box = document.createElement("span");
+  box.className = "observation-box";
+  box.textContent = text;
+  return box;
+}
+
 function createObservation(text) {
   const observation = document.createElement("span");
   observation.className = "section-observation observation";
@@ -1852,9 +1860,7 @@ function createObservation(text) {
     } else if (match[4] !== undefined) {
       inline = createDynamics(match[4]);
     } else if (match[1] !== undefined) {
-      inline = document.createElement("span");
-      inline.className = "observation-box";
-      inline.textContent = match[1];
+      inline = createTextBox(match[1]);
     } else {
       inline = createTempo(match[2] !== undefined ? formatTempo(match[2], match[3]) : formatTempo(match[6], match[7]));
     }
@@ -1865,7 +1871,7 @@ function createObservation(text) {
   return observation;
 }
 
-function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
+function renderLine(line, meter, transpose, useAccidentalSvgs = false, noChords = false) {
   const paragraph = document.createElement("p");
   paragraph.className = "song-line";
   if (!line) {
@@ -1873,7 +1879,7 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
     paragraph.setAttribute("aria-hidden", "true");
     return paragraph;
   }
-  const tokenPattern = /\\chord\{((?:[^{}]|\\ext\{[^{}]*\}\{[^{}]*\})*)\}|\\meter\{([^{}]*)\}\{([^{}]*)\}|\\(singlebar|dashedbar|doublebar|finalbar|specialbar)(?![a-zA-Z])|\\observation\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}|\\dynamics\{([^{}]*)\}|\\(songspace)(?![a-zA-Z])|\\endingmark\{([^{}]*)\}|\\(tie|dottedtie|fermata|tuplet)\{/g;
+  const tokenPattern = /\\chord\{((?:[^{}]|\\ext\{[^{}]*\}\{[^{}]*\})*)\}|\\meter\{([^{}]*)\}\{([^{}]*)\}|\\(singlebar|dashedbar|doublebar|finalbar|specialbar)(?![a-zA-Z])|\\observation\{((?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*)\}|\\dynamics\{([^{}]*)\}|\\(songspace)(?![a-zA-Z])|\\endingmark\{([^{}]*)\}|\\(tie|dottedtie|fermata|tuplet)\{|\\(textbox|inlinechord)\{([^{}]*)\}/g;
   const matches = [];
   let token;
   while ((token = tokenPattern.exec(line))) {
@@ -1885,12 +1891,12 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
       const content = line.slice(token.index + token[0].length, end);
       if ((token[9] === "tie" || token[9] === "dottedtie") &&
           /\\chord\{|\\(?:singlebar|dashedbar|doublebar|finalbar|specialbar|meter)(?![a-zA-Z])/.test(content)) {
-        token[10] = content;
+        token[12] = content;
         token[0] = line.slice(token.index, end + 1);
         matches.push(token);
       }
       tokenPattern.lastIndex = end + 1;
-    } else {
+    } else if (token[10] === undefined || noChords) {
       matches.push(token);
     }
   }
@@ -1906,12 +1912,12 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
       paragraph.append(lyric);
     }
 
-    if (match[10] !== undefined) {
+    if (match[12] !== undefined) {
       const tie = document.createElement("span");
       tie.className = `rhythm-tie rhythm-tie-line${match[9] === "dottedtie" ? " is-dotted" : ""}`;
       const contents = document.createElement("span");
       contents.className = "rhythm-tie-content";
-      const inner = renderLine(match[10].trim(), meter, transpose, useAccidentalSvgs);
+      const inner = renderLine(match[12].trim(), meter, transpose, useAccidentalSvgs, noChords);
       const previous = paragraph.lastElementChild;
       if (previous?.matches(".chord-lyric-group") && !previous.querySelector(".lyric").hasChildNodes() &&
           inner.firstElementChild?.matches(".lyric")) {
@@ -1973,6 +1979,19 @@ function renderLine(line, meter, transpose, useAccidentalSvgs = false) {
       row.append(endingMark);
       group.append(row, spacer);
       paragraph.append(group);
+      cursor = match.index + match[0].length;
+    } else if (match[10] !== undefined) {
+      const lyric = document.createElement("span");
+      lyric.className = "lyric";
+      if (match[10] === "textbox") {
+        lyric.append(createTextBox(match[11]));
+      } else {
+        const chord = document.createElement("span");
+        chord.className = "inline-chord";
+        chord.textContent = match[11];
+        lyric.append(chord);
+      }
+      paragraph.append(lyric);
       cursor = match.index + match[0].length;
     } else {
       const group = document.createElement("span");
@@ -2071,6 +2090,9 @@ function appendSection(container, section, meter, transpose, useAccidentalSvgs) 
   if (section.type === "chorus") {
     sectionElement.classList.add("song-section-chorus");
   }
+  if (section.noChords) {
+    sectionElement.classList.add("song-section-no-chords");
+  }
   const header = document.createElement("div");
   header.className = "section-header";
   if (section.mark) {
@@ -2095,9 +2117,9 @@ function appendSection(container, section, meter, transpose, useAccidentalSvgs) 
   }
   section.lines.forEach((line) => {
     if (typeof line === "string") {
-      sectionElement.append(renderLine(line, meter, transpose, useAccidentalSvgs));
+      sectionElement.append(renderLine(line, meter, transpose, useAccidentalSvgs, section.noChords));
     } else if (line.text !== undefined) {
-      const element = renderLine(line.text, meter, transpose, useAccidentalSvgs);
+      const element = renderLine(line.text, meter, transpose, useAccidentalSvgs, section.noChords);
       if (line.text) element.dataset.sourceLine = line.sourceLine;
       sectionElement.append(element);
     } else if (line.transpose !== undefined) {
@@ -2886,10 +2908,12 @@ function render(sourceText) {
         blocks.push({ type: "blank" });
       }
     } else if (sectionMatch) {
-      section = { type: sectionMatch[1], mark: sectionMatch[2] || "", tempo: null, observations: [], lines: [], sourceLine };
+      section = { type: sectionMatch[1], mark: sectionMatch[2] || "", tempo: null, observations: [], lines: [], sourceLine, noChords: false };
       blocks.push({ type: "section", section });
     } else if (endMatch) {
       section = null;
+    } else if (section && trimmed === "\\nochords") {
+      section.noChords = true;
     } else if (section && tempoMatch) {
       section.tempo = { figure: tempoMatch[1].trim(), bpm: tempoMatch[2].trim(), sourceLine };
     } else if (section && observationMatch) {
